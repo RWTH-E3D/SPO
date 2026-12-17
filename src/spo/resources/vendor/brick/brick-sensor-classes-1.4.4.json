@@ -1,0 +1,3190 @@
+{
+ "meta": {
+  "vocabulary": "Brick",
+  "version": "1.4.4",
+  "namespace": "https://brickschema.org/schema/Brick#",
+  "source_file": "Brick.ttl",
+  "extracted_at": "2026-10-21T10:58:57+00:00",
+  "extractor": "tools/extract_brick_sensors.py",
+  "class_count": 294,
+  "with_quantity": 242,
+  "units_deferred_to_qudt": 187,
+  "quantity_count": 52,
+  "note": "Sensor classes and Brick quantities. Units are present where Brick itself declares qudt:applicableUnit on the quantity; where the quantity is a QUDT quantity kind, Brick.ttl does not carry the units and the list is empty (see qudt-quantity-kinds-<version>.json). `broader` lists a quantity's skos:broader links."
+ },
+ "classes": {
+  "Absolute_Humidity_Sensor": {
+   "label": "Absolute Humidity Sensor",
+   "definition": "Measures the present state of absolute humidity",
+   "parent": "brick:Humidity_Sensor",
+   "quantity": "qudtqk:AbsoluteHumidity",
+   "applicable_units": []
+  },
+  "Active_Power_Sensor": {
+   "label": "Active Power Sensor",
+   "definition": "Measures the portion of power that, averaged over a complete cycle of the AC waveform, results in net transfer of energy in one direction",
+   "parent": "brick:Electric_Power_Sensor",
+   "quantity": "qudtqk:ActivePower",
+   "applicable_units": []
+  },
+  "Adjust_Sensor": {
+   "label": "Adjust Sensor",
+   "definition": "Measures user-provided adjustment of some value",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:DimensionlessRatio",
+   "applicable_units": []
+  },
+  "Air_Differential_Pressure_Sensor": {
+   "label": "Air Differential Pressure Sensor",
+   "definition": "Measures the difference in pressure between two regions of air",
+   "parent": "brick:Air_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Air_Enthalpy_Sensor": {
+   "label": "Air Enthalpy Sensor",
+   "definition": "Measures the total heat content of air",
+   "parent": "brick:Enthalpy_Sensor",
+   "quantity": "qudtqk:Enthalpy",
+   "applicable_units": []
+  },
+  "Air_Flow_Sensor": {
+   "label": "Air Flow Sensor",
+   "definition": "Measures the rate of flow of air",
+   "parent": "brick:Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Air_Grains_Sensor": {
+   "label": "Air Grains Sensor",
+   "definition": "Measures the mass of water vapor in air",
+   "parent": "brick:Sensor",
+   "quantity": "brick:GrainsOfMoisture",
+   "applicable_units": [
+    "GRAIN"
+   ]
+  },
+  "Air_Pressure_Sensor": {
+   "label": "Air Pressure Sensor",
+   "definition": "Measures the pressure of the surrounding air.",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Air_Quality_Sensor": {
+   "label": "Air Quality Sensor",
+   "definition": "A sensor which provides a measure of air quality",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:DimensionlessRatio",
+   "applicable_units": []
+  },
+  "Air_Static_Pressure_Sensor": {
+   "label": "Air Static Pressure Sensor",
+   "definition": "Measures the pressure exerted by the air in a system, not influenced by its motion.",
+   "parent": "brick:Static_Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Air_Temperature_Sensor": {
+   "label": "Air Temperature Sensor",
+   "definition": "Measures the temperature of air",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Air_Velocity_Pressure_Sensor": {
+   "label": "Air Velocity Pressure Sensor",
+   "definition": "Measures the difference between total air pressure and static air pressure.",
+   "parent": "brick:Velocity_Pressure_Sensor",
+   "quantity": "qudtqk:DynamicPressure",
+   "applicable_units": []
+  },
+  "Air_Wet_Bulb_Temperature_Sensor": {
+   "label": "Air Wet Bulb Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "brick:Wet_Bulb_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ]
+  },
+  "Ammonia_Sensor": {
+   "label": "Ammonia Sensor",
+   "definition": null,
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Ammonia_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Angle_Sensor": {
+   "label": "Angle Sensor",
+   "definition": "Measues the planar angle of some phenomenon",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Angle",
+   "applicable_units": []
+  },
+  "Average_Cooling_Demand_Sensor": {
+   "label": "Average Cooling Demand Sensor",
+   "definition": "Measures the average power consumed by a cooling process as the amount of power consumed over some interval",
+   "parent": "brick:Cooling_Demand_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Average_Discharge_Air_Flow_Sensor": {
+   "label": "Average Discharge Air Flow Sensor",
+   "definition": "The computed average flow of discharge air over some interval",
+   "parent": "brick:Supply_Air_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Average_Exhaust_Air_Static_Pressure_Sensor": {
+   "label": "Average Exhaust Air Static Pressure Sensor",
+   "definition": "The computed average static pressure of air in exhaust regions of an HVAC system over some period of time",
+   "parent": "brick:Exhaust_Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:StaticPressure",
+   "applicable_units": []
+  },
+  "Average_Heating_Demand_Sensor": {
+   "label": "Average Heating Demand Sensor",
+   "definition": "Measures the average power consumed by a heating process as the amount of power consumed over some interval",
+   "parent": "brick:Heating_Demand_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Average_Supply_Air_Flow_Sensor": {
+   "label": "Average Supply Air Flow Sensor",
+   "definition": "The computed average flow of supply air over some interval",
+   "parent": "brick:Supply_Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Average_Zone_Air_Temperature_Sensor": {
+   "label": "Average Zone Air Temperature Sensor",
+   "definition": "The computed average temperature of air in a zone, over some period of time",
+   "parent": "brick:Zone_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Battery_Voltage_Sensor": {
+   "label": "Battery Voltage Sensor",
+   "definition": "Measures the capacity of a battery",
+   "parent": "brick:Voltage_Sensor",
+   "quantity": "qudtqk:Voltage",
+   "applicable_units": []
+  },
+  "Building_Air_Static_Pressure_Sensor": {
+   "label": "Building Air Static Pressure Sensor",
+   "definition": "The static pressure of air within a building",
+   "parent": "brick:Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:StaticPressure",
+   "applicable_units": []
+  },
+  "Bypass_Air_Flow_Sensor": {
+   "label": "Bypass Air Flow Sensor",
+   "definition": "Measures the rate of flow of bypass air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Bypass_Water_Flow_Sensor": {
+   "label": "Bypass Water Flow Sensor",
+   "definition": "Measures the rate of flow of bypass water",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "CO2_Differential_Sensor": {
+   "label": "CO2 Differential Sensor",
+   "definition": "Measures the difference between CO2 levels of inside and outside air",
+   "parent": "brick:CO2_Sensor",
+   "quantity": "brick:Differential_CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "CO2_Level_Sensor": {
+   "label": "CO2 Level Sensor",
+   "definition": "Measures the concentration of CO2 in air",
+   "parent": "brick:CO2_Sensor",
+   "quantity": "brick:CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "CO2_Sensor": {
+   "label": "CO2 Sensor",
+   "definition": "Measures properties of CO2 in air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "CO_Differential_Sensor": {
+   "label": "CO Differential Sensor",
+   "definition": null,
+   "parent": "brick:CO_Sensor",
+   "quantity": "brick:Differential_CO_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "CO_Level_Sensor": {
+   "label": "CO Level Sensor",
+   "definition": "Measures the concentration of CO",
+   "parent": "brick:CO_Sensor",
+   "quantity": "brick:CO_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "CO_Sensor": {
+   "label": "CO Sensor",
+   "definition": "Measures properties of CO",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:CO_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Capacity_Sensor": {
+   "label": "Capacity Sensor",
+   "definition": null,
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Capacity",
+   "applicable_units": []
+  },
+  "Chilled_Water_Differential_Pressure_Sensor": {
+   "label": "Chilled Water Differential Pressure Sensor",
+   "definition": "Measures the difference in water pressure on either side of a chilled water valve",
+   "parent": "brick:Water_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Chilled_Water_Differential_Temperature_Sensor": {
+   "label": "Chilled Water Differential Temperature Sensor",
+   "definition": "Measures the difference in temperature between the entering water to the chiller or other water cooling device and leaving water from the same chiller or other water cooling device",
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": "brick:Differential_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ]
+  },
+  "Chilled_Water_Discharge_Flow_Sensor": {
+   "label": "Chilled Water Discharge Flow Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Discharge_Temperature_Sensor": {
+   "label": "Chilled Water Discharge Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Flow_Sensor": {
+   "label": "Chilled Water Flow Sensor",
+   "definition": "Measures the rate of flow in a chilled water circuit",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Chilled_Water_Gauge_Pressure_Sensor": {
+   "label": "Chilled Water Gauge Pressure Sensor",
+   "definition": "Sensor measuring the gauge pressure (zero-referenced against ambient air pressure) of chilled water",
+   "parent": "brick:Gauge_Pressure_Sensor",
+   "quantity": "qudtqk:GaugePressure",
+   "applicable_units": []
+  },
+  "Chilled_Water_Return_Flow_Sensor": {
+   "label": "Chilled Water Return Flow Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Return_Temperature_Sensor": {
+   "label": "Chilled Water Return Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Supply_Flow_Sensor": {
+   "label": "Chilled Water Supply Flow Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Supply_Temperature_Sensor": {
+   "label": "Chilled Water Supply Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Chilled_Water_Temperature_Sensor": {
+   "label": "Chilled Water Temperature Sensor",
+   "definition": "Measures the temperature of chilled water",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Coldest_Zone_Air_Temperature_Sensor": {
+   "label": "Coldest Zone Air Temperature Sensor",
+   "definition": "The zone temperature that is coldest; drives the supply temperature of hot air. A computed value rather than a physical sensor. Also referred to as a 'Lowest Zone Air Temperature Sensor'",
+   "parent": "brick:Zone_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Collection_Basin_Water_Level_Sensor": {
+   "label": "Collection Basin Water Level Sensor",
+   "definition": "Measures the level of the water in the collection basin, e.g. within a Cooling_Tower",
+   "parent": "brick:Water_Level_Sensor",
+   "quantity": "brick:Level",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ]
+  },
+  "Collection_Basin_Water_Temperature_Sensor": {
+   "label": "Collection Basin Water Temperature Sensor",
+   "definition": "Measures the temperature of the water in the collection basin, e.g. within a Cooling_Tower",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Condenser_Water_Flow_Sensor": {
+   "label": "Condenser Water Flow Sensor",
+   "definition": "Measures the flow of the condenser water",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Condenser_Water_Temperature_Sensor": {
+   "label": "Condenser Water Temperature Sensor",
+   "definition": "Measures the temperature of condenser water",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Conductivity_Sensor": {
+   "label": "Conductivity Sensor",
+   "definition": "Measures electrical conductance",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Conductivity",
+   "applicable_units": []
+  },
+  "Contact_Sensor": {
+   "label": "Contact Sensor",
+   "definition": "Senses or detects contact, such as for determining if a door is closed.",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Cooling_Demand_Sensor": {
+   "label": "Cooling Demand Sensor",
+   "definition": "Measures the amount of power consumed by a cooling process; typically found by multiplying the tonnage of a unit (e.g. RTU) by the efficiency rating in kW/ton",
+   "parent": "brick:Demand_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Core_Temperature_Sensor": {
+   "label": "Core Temperature Sensor",
+   "definition": "Measures the internal temperature of the radiant layer at the heat source or sink level of the radiant heating and cooling HVAC system.",
+   "parent": "brick:Embedded_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Current_Imbalance_Sensor": {
+   "label": "Current Imbalance Sensor",
+   "definition": "A sensor which measures the current difference (imbalance) between phases of an electrical system",
+   "parent": "brick:Imbalance_Sensor",
+   "quantity": "brick:Current_Imbalance",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Current_Output_Sensor": {
+   "label": "Current Output Sensor",
+   "definition": "Senses the amperes of electrical current produced as output by a device",
+   "parent": "brick:Current_Sensor",
+   "quantity": "qudtqk:ElectricCurrent",
+   "applicable_units": []
+  },
+  "Current_Sensor": {
+   "label": "Current Sensor",
+   "definition": "Senses the amperes of electrical current passing through the sensor",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:ElectricCurrent",
+   "applicable_units": []
+  },
+  "DC_Bus_Voltage_Sensor": {
+   "label": "DC Bus Voltage Sensor",
+   "definition": "Measures the voltage across a DC bus",
+   "parent": "brick:Voltage_Sensor",
+   "quantity": "qudtqk:Voltage",
+   "applicable_units": []
+  },
+  "Damper_Position_Sensor": {
+   "label": "Damper Position Sensor",
+   "definition": "Measures the current position of a damper in terms of the percent of fully open",
+   "parent": "brick:Position_Sensor",
+   "quantity": "brick:Position",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Deionised_Water_Conductivity_Sensor": {
+   "label": "Deionised Water Conductivity Sensor",
+   "definition": "Measures the electrical conductance of deionised water",
+   "parent": "brick:Conductivity_Sensor",
+   "quantity": "qudtqk:Conductivity",
+   "applicable_units": []
+  },
+  "Deionised_Water_Level_Sensor": {
+   "label": "Deionised Water Level Sensor",
+   "definition": "Measures the height/level of deionised water in some container",
+   "parent": "brick:Water_Level_Sensor",
+   "quantity": "brick:Level",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ]
+  },
+  "Demand_Sensor": {
+   "label": "Demand Sensor",
+   "definition": "Measures the amount of power consumed by the use of some process; typically found by multiplying the tonnage of a unit (e.g. RTU) by the efficiency rating in kW/ton",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Dewpoint_Sensor": {
+   "label": "Dewpoint Sensor",
+   "definition": "Senses the dewpoint temperature . Dew point is the temperature to which air must be cooled to become saturated with water vapor",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Differential_Discharge_Return_Water_Temperature_Sensor": {
+   "label": "Differential Discharge Return Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Differential_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Differential_Entering_Leaving_Water_Temperature_Sensor": {
+   "label": "Differential Entering Leaving Water Temperature Sensor",
+   "definition": "Measures the difference in temperature between entering and leaving water of water a circuit",
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Differential_Pressure_Sensor": {
+   "label": "Differential Pressure Sensor",
+   "definition": "Measures the difference between two applied pressures",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Differential_Speed_Sensor": {
+   "label": "Differential Speed Sensor",
+   "definition": null,
+   "parent": "brick:Speed_Sensor",
+   "quantity": "brick:Speed",
+   "applicable_units": [
+    "BFT",
+    "DEG-PER-HR",
+    "DEG-PER-MIN",
+    "DEG-PER-SEC",
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "FT3-PER-MIN-FT2",
+    "GigaHZ-M",
+    "HZ-M",
+    "IN-PER-YR",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC",
+    "MegaHZ-M",
+    "MicroM-PER-MIN",
+    "MicroM-PER-SEC",
+    "RAD-PER-HR",
+    "RAD-PER-MIN",
+    "RAD-PER-SEC",
+    "YD-PER-HR",
+    "YD-PER-MIN",
+    "YD-PER-SEC"
+   ]
+  },
+  "Differential_Supply_Return_Water_Temperature_Sensor": {
+   "label": "Differential Supply Return Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Differential_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Direction_Sensor": {
+   "label": "Direction Sensor",
+   "definition": "Measures the direction in degrees in which a phenomenon is occuring",
+   "parent": "brick:Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Dewpoint_Sensor": {
+   "label": "Discharge Air Dewpoint Sensor",
+   "definition": "Measures dewpoint of discharge air",
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Differential_Pressure_Sensor": {
+   "label": "Discharge Air Differential Pressure Sensor",
+   "definition": null,
+   "parent": "brick:Air_Differential_Pressure_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Flow_Sensor": {
+   "label": "Discharge Air Flow Sensor",
+   "definition": "Measures the rate of flow of discharge air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Humidity_Sensor": {
+   "label": "Discharge Air Humidity Sensor",
+   "definition": "Measures the relative humidity of discharge air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Static_Pressure_Sensor": {
+   "label": "Discharge Air Static Pressure Sensor",
+   "definition": "The static pressure of air within discharge regions of an HVAC system",
+   "parent": "brick:Air_Static_Pressure_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Temperature_Sensor": {
+   "label": "Discharge Air Temperature Sensor",
+   "definition": "Measures the temperature of discharge air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Air_Velocity_Pressure_Sensor": {
+   "label": "Discharge Air Velocity Pressure Sensor",
+   "definition": null,
+   "parent": "brick:Air_Velocity_Pressure_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Condenser_Water_Flow_Sensor": {
+   "label": "Discharge Condenser Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Condenser_Water_Temperature_Sensor": {
+   "label": "Discharge Condenser Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Water_Flow_Sensor": {
+   "label": "Discharge Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Discharge_Water_Temperature_Sensor": {
+   "label": "Discharge Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Domestic_Hot_Water_Differential_Pressure_Sensor": {
+   "label": "Domestic Hot Water Differential Pressure Sensor",
+   "definition": "Measures the pressure difference in domestic hot water systems.",
+   "parent": "brick:Hot_Water_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Domestic_Hot_Water_Discharge_Temperature_Sensor": {
+   "label": "Domestic Hot Water Discharge Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Domestic_Hot_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Domestic_Hot_Water_Supply_Temperature_Sensor": {
+   "label": "Domestic Hot Water Supply Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Supply_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Domestic_Hot_Water_Temperature_Sensor": {
+   "label": "Domestic Hot Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Duration_Sensor": {
+   "label": "Duration Sensor",
+   "definition": "Measures the duration of a phenomenon or event",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Time",
+   "applicable_units": []
+  },
+  "Electric_Energy_Sensor": {
+   "label": "Electric Energy Sensor",
+   "definition": null,
+   "parent": "brick:Energy_Sensor",
+   "quantity": "brick:Electric_Energy",
+   "applicable_units": [
+    "J",
+    "KiloV-A-HR",
+    "KiloV-A_Reactive-HR",
+    "KiloW-HR",
+    "MegaV-A-HR",
+    "MegaV-A_Reactive-HR",
+    "MegaW-HR",
+    "V-A-HR",
+    "V-A_Reactive-HR",
+    "W-HR"
+   ]
+  },
+  "Electric_Power_Sensor": {
+   "label": "Electric Power Sensor",
+   "definition": "Measures the amount of instantaneous electric power consumed",
+   "parent": "brick:Power_Sensor",
+   "quantity": "qudtqk:ElectricPower",
+   "applicable_units": []
+  },
+  "Electrical_Energy_Usage_Sensor": {
+   "label": "Electrical Energy Usage Sensor",
+   "definition": "A sensor that records the quantity of electrical energy consumed in a given period",
+   "parent": "brick:Energy_Usage_Sensor",
+   "quantity": "brick:Electric_Energy",
+   "applicable_units": [
+    "J",
+    "KiloV-A-HR",
+    "KiloV-A_Reactive-HR",
+    "KiloW-HR",
+    "MegaV-A-HR",
+    "MegaV-A_Reactive-HR",
+    "MegaW-HR",
+    "V-A-HR",
+    "V-A_Reactive-HR",
+    "W-HR"
+   ]
+  },
+  "Embedded_Temperature_Sensor": {
+   "label": "Embedded Temperature Sensor",
+   "definition": "Measures the internal temperature of the radiant layer of the radiant heating and cooling HVAC system.",
+   "parent": "brick:Radiant_Panel_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Energy_Generation_Sensor": {
+   "label": "Energy Generation Sensor",
+   "definition": "A sensor measuring the amount of generated energy.",
+   "parent": "brick:Generation_Sensor",
+   "quantity": "qudtqk:Energy",
+   "applicable_units": []
+  },
+  "Energy_Sensor": {
+   "label": "Energy Sensor",
+   "definition": "Measures energy consumption",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Energy",
+   "applicable_units": []
+  },
+  "Energy_Usage_Sensor": {
+   "label": "Energy Usage Sensor",
+   "definition": "Measures the total amount of energy used over some period of time",
+   "parent": "brick:Energy_Sensor",
+   "quantity": "qudtqk:Energy",
+   "applicable_units": []
+  },
+  "Entering_Chilled_Water_Flow_Sensor": {
+   "label": "Entering Chilled Water Flow Sensor",
+   "definition": "Measures the rate of flow of chilled entering water",
+   "parent": "brick:Chilled_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Entering_Chilled_Water_Temperature_Sensor": {
+   "label": "Entering Chilled Water Temperature Sensor",
+   "definition": "Measures the temperature of chilled water that is enteringed to a cooling tower",
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_Condenser_Water_Flow_Sensor": {
+   "label": "Entering Condenser Water Flow Sensor",
+   "definition": "Measures the flow of the entering condenser water",
+   "parent": "brick:Entering_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Entering_Condenser_Water_Temperature_Sensor": {
+   "label": "Entering Condenser Water Temperature Sensor",
+   "definition": "Measures the temperature of the entering condenser water",
+   "parent": "brick:Condenser_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_Domestic_Hot_Water_Temperature_Sensor": {
+   "label": "Entering Domestic Hot Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Domestic_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_High_Temperature_Hot_Water_Temperature_Sensor": {
+   "label": "Entering High Temperature Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of high-temperature hot water enteringed to a hot water system",
+   "parent": "brick:Entering_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_Hot_Water_Flow_Sensor": {
+   "label": "Entering Hot Water Flow Sensor",
+   "definition": "Measures the rate of flow of hot entering water",
+   "parent": "brick:Entering_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Entering_Hot_Water_Temperature_Sensor": {
+   "label": "Entering Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of water enteringed to a hot water system",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_Medium_Temperature_Hot_Water_Temperature_Sensor": {
+   "label": "Entering Medium Temperature Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of medium-temperature hot water entering a hot water system",
+   "parent": "brick:Entering_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Entering_Water_Flow_Sensor": {
+   "label": "Entering Water Flow Sensor",
+   "definition": "Measures the rate of flow of water entering a piece of equipment or system",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Entering_Water_Pressure_Sensor": {
+   "label": "Entering Water Pressure Sensor",
+   "definition": "Measures the water pressure at the entry point of a system.",
+   "parent": "brick:Water_Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Entering_Water_Temperature_Sensor": {
+   "label": "Entering Water Temperature Sensor",
+   "definition": "Measures the temperature of entering water",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Enthalpy_Sensor": {
+   "label": "Enthalpy Sensor",
+   "definition": "Measures the total heat content of some substance",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Enthalpy",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Dewpoint_Sensor": {
+   "label": "Exhaust Air Dewpoint Sensor",
+   "definition": "Measures dewpoint of exhaust air",
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Differential_Pressure_Sensor": {
+   "label": "Exhaust Air Differential Pressure Sensor",
+   "definition": "Measures the difference in pressure between an upstream and downstream of an air duct or other air conduit used to exhaust air from the building",
+   "parent": "brick:Air_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Flow_Sensor": {
+   "label": "Exhaust Air Flow Sensor",
+   "definition": "Measures the rate of flow of exhaust air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Humidity_Sensor": {
+   "label": "Exhaust Air Humidity Sensor",
+   "definition": "Measures the relative humidity of exhaust air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Stack_Flow_Sensor": {
+   "label": "Exhaust Air Stack Flow Sensor",
+   "definition": "Measures the rate of flow of air in the exhaust air stack",
+   "parent": "brick:Exhaust_Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Static_Pressure_Sensor": {
+   "label": "Exhaust Air Static Pressure Sensor",
+   "definition": "The static pressure of air within exhaust regions of an HVAC system",
+   "parent": "brick:Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:StaticPressure",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Temperature_Sensor": {
+   "label": "Exhaust Air Temperature Sensor",
+   "definition": "Measures the temperature of exhaust air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Exhaust_Air_Velocity_Pressure_Sensor": {
+   "label": "Exhaust Air Velocity Pressure Sensor",
+   "definition": null,
+   "parent": "brick:Air_Velocity_Pressure_Sensor",
+   "quantity": "qudtqk:DynamicPressure",
+   "applicable_units": []
+  },
+  "Filter_Air_Differential_Pressure_Sensor": {
+   "label": "Filter Air Differential Pressure Sensor",
+   "definition": "Measures the difference in air pressure before and after an air filter.",
+   "parent": "brick:Air_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Filter_Differential_Pressure_Sensor": {
+   "label": "Filter Differential Pressure Sensor",
+   "definition": "Measures the difference in pressure on either side of a filter",
+   "parent": "brick:Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Filter_Water_Differential_Pressure_Sensor": {
+   "label": "Filter Water Differential Pressure Sensor",
+   "definition": "Measures the difference in water pressure before and after a water filter.",
+   "parent": "brick:Filter_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Fire_Sensor": {
+   "label": "Fire Sensor",
+   "definition": "Measures the presence of fire",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Flow_Sensor": {
+   "label": "Flow Sensor",
+   "definition": "Measures the rate of flow of some substance",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Formaldehyde_Level_Sensor": {
+   "label": "Formaldehyde Level Sensor",
+   "definition": "Measures the concentration of formaldehyde in air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Formaldehyde_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Frequency_Sensor": {
+   "label": "Frequency Sensor",
+   "definition": "Measures the frequency of a phenomenon or aspect of a phenomenon, e.g. the frequency of a fan turning",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Frequency",
+   "applicable_units": []
+  },
+  "Frost_Sensor": {
+   "label": "Frost Sensor",
+   "definition": "Senses the presence of frost or conditions that may cause frost",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Fume_Hood_Air_Flow_Sensor": {
+   "label": "Fume Hood Air Flow Sensor",
+   "definition": "Measures the rate of flow of air in a fume hood",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Gas_Sensor": {
+   "label": "Gas Sensor",
+   "definition": "Measures gas concentration (other than CO2)",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Gauge_Pressure_Sensor": {
+   "label": "Gauge Pressure Sensor",
+   "definition": "Pressure sensor which is zero-referenced against ambient air pressure",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "qudtqk:GaugePressure",
+   "applicable_units": []
+  },
+  "Generation_Sensor": {
+   "label": "Generation Sensor",
+   "definition": "A sensor measuring how much something has been generated.",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Hail_Sensor": {
+   "label": "Hail Sensor",
+   "definition": "Measures hail in terms of its size and damage potential",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Heat_Exchanger_Discharge_Water_Temperature_Sensor": {
+   "label": "Heat Exchanger Discharge Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Heat_Exchanger_Leaving_Water_Temperature_Sensor": {
+   "label": "Heat Exchanger Leaving Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Leaving_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Heat_Exchanger_Supply_Water_Temperature_Sensor": {
+   "label": "Heat Exchanger Supply Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Heat_Sensor": {
+   "label": "Heat Sensor",
+   "definition": null,
+   "parent": "brick:Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Heat_Sink_Temperature_Sensor": {
+   "label": "Heat Sink Temperature Sensor",
+   "definition": "Measure temperature of the heat sink on a device such as a VFD.",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Heating_Demand_Sensor": {
+   "label": "Heating Demand Sensor",
+   "definition": "Measures the amount of power consumed by a heating process; typically found by multiplying the tonnage of a unit (e.g. RTU) by the efficiency rating in kW/ton",
+   "parent": "brick:Demand_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Heating_Thermal_Power_Sensor": {
+   "label": "Heating Thermal Power Sensor",
+   "definition": null,
+   "parent": "brick:Thermal_Power_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "High_Temperature_Hot_Water_Discharge_Temperature_Sensor": {
+   "label": "High Temperature Hot Water Discharge Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Discharge_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "High_Temperature_Hot_Water_Return_Temperature_Sensor": {
+   "label": "High Temperature Hot Water Return Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Return_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "High_Temperature_Hot_Water_Supply_Temperature_Sensor": {
+   "label": "High Temperature Hot Water Supply Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Supply_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Differential_Pressure_Sensor": {
+   "label": "Hot Water Differential Pressure Sensor",
+   "definition": "Measures the difference in water pressure on either side of a hot water valve",
+   "parent": "brick:Water_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Hot_Water_Differential_Temperature_Sensor": {
+   "label": "Hot Water Differential Temperature Sensor",
+   "definition": "Measures the difference in temperature between the entering water to the boiler or other water heating device and leaving water from the same boiler or other water heating device",
+   "parent": "brick:Water_Differential_Temperature_Sensor",
+   "quantity": "brick:Differential_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ]
+  },
+  "Hot_Water_Discharge_Flow_Sensor": {
+   "label": "Hot Water Discharge Flow Sensor",
+   "definition": null,
+   "parent": "brick:Discharge_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Discharge_Temperature_Sensor": {
+   "label": "Hot Water Discharge Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Discharge_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Flow_Sensor": {
+   "label": "Hot Water Flow Sensor",
+   "definition": "Measures the rate of flow in a hot water circuit",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Hot_Water_Gauge_Pressure_Sensor": {
+   "label": "Hot Water Gauge Pressure Sensor",
+   "definition": "Sensor measuring the gauge pressure (zero-referenced against ambient air pressure) of hot water",
+   "parent": "brick:Gauge_Pressure_Sensor",
+   "quantity": "qudtqk:GaugePressure",
+   "applicable_units": []
+  },
+  "Hot_Water_Return_Flow_Sensor": {
+   "label": "Hot Water Return Flow Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Return_Temperature_Sensor": {
+   "label": "Hot Water Return Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Return_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Supply_Flow_Sensor": {
+   "label": "Hot Water Supply Flow Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Supply_Temperature_Sensor": {
+   "label": "Hot Water Supply Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Supply_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Hot_Water_Usage_Sensor": {
+   "label": "Hot Water Usage Sensor",
+   "definition": "Measures the amount of hot water that is consumed, over some period of time",
+   "parent": "brick:Water_Usage_Sensor",
+   "quantity": "qudtqk:Volume",
+   "applicable_units": []
+  },
+  "Humidity_Sensor": {
+   "label": "Humidity Sensor",
+   "definition": "Measures the concentration of water vapor in air",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:PressureRatio",
+   "applicable_units": []
+  },
+  "Ice_Tank_Leaving_Water_Temperature_Sensor": {
+   "label": "Ice Tank Leaving Water Temperature Sensor",
+   "definition": "Measures the temperature of water leaving an ice tank",
+   "parent": "brick:Leaving_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Illuminance_Sensor": {
+   "label": "Illuminance Sensor",
+   "definition": "Measures the total luminous flux incident on a surface, per unit area",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Illuminance",
+   "applicable_units": []
+  },
+  "Imbalance_Sensor": {
+   "label": "Imbalance Sensor",
+   "definition": "A sensor which measures difference (imbalance) between phases of an electrical system",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Inside_Face_Surface_Temperature_Sensor": {
+   "label": "Inside Face Surface Temperature Sensor",
+   "definition": "Measures the inside surface (relative to the space) of the radiant panel of the radiant heating and cooling HVAC system.",
+   "parent": "brick:Radiant_Panel_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Intake_Air_Temperature_Sensor": {
+   "label": "Intake Air Temperature Sensor",
+   "definition": "Measures air at the interface between the building and the outside",
+   "parent": "brick:Outside_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Chilled_Water_Flow_Sensor": {
+   "label": "Leaving Chilled Water Flow Sensor",
+   "definition": "Measures the rate of flow of chilled leaving water",
+   "parent": "brick:Chilled_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Leaving_Chilled_Water_Temperature_Sensor": {
+   "label": "Leaving Chilled Water Temperature Sensor",
+   "definition": "Measures the temperature of chilled water that is supplied from a chiller",
+   "parent": "brick:Chilled_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Condenser_Water_Flow_Sensor": {
+   "label": "Leaving Condenser Water Flow Sensor",
+   "definition": "Measures the flow of the leaving condenser water",
+   "parent": "brick:Condenser_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Leaving_Condenser_Water_Temperature_Sensor": {
+   "label": "Leaving Condenser Water Temperature Sensor",
+   "definition": "Measures the temperature of the leaving condenser water",
+   "parent": "brick:Condenser_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Domestic_Hot_Water_Temperature_Sensor": {
+   "label": "Leaving Domestic Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of domestic water supplied by a hot water system",
+   "parent": "brick:Domestic_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_High_Temperature_Hot_Water_Temperature_Sensor": {
+   "label": "Leaving High Temperature Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of high-temperature hot water supplied by a hot water system",
+   "parent": "brick:Leaving_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Hot_Water_Flow_Sensor": {
+   "label": "Leaving Hot Water Flow Sensor",
+   "definition": "Measures the rate of flow of hot leaving water",
+   "parent": "brick:Hot_Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Leaving_Hot_Water_Temperature_Sensor": {
+   "label": "Leaving Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of water supplied by a hot water system",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Medium_Temperature_Hot_Water_Temperature_Sensor": {
+   "label": "Leaving Medium Temperature Hot Water Temperature Sensor",
+   "definition": "Measures the temperature of medium-temperature hot water supplied by a hot water system",
+   "parent": "brick:Leaving_Hot_Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Leaving_Water_Flow_Sensor": {
+   "label": "Leaving Water Flow Sensor",
+   "definition": "Measures the rate of flow of water that is leaving a piece of equipment or system",
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Leaving_Water_Pressure_Sensor": {
+   "label": "Leaving Water Pressure Sensor",
+   "definition": "Measures the water pressure at the exit point of a system.",
+   "parent": "brick:Water_Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Leaving_Water_Temperature_Sensor": {
+   "label": "Leaving Water Temperature Sensor",
+   "definition": "Measures the temperature of water leaving a piece of equipment or system",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Lighting_Correlated_Color_Temperature_Sensor": {
+   "label": "Lighting Correlated Color Temperature Sensor",
+   "definition": "A sensor to measure correlated color temperature (CCT) which is the temperature of the Planckian radiator whose perceived color most closely resembles that of a given stimulus at the same brightness and under specified viewing conditions.",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:CorrelatedColorTemperature",
+   "applicable_units": []
+  },
+  "Load_Current_Sensor": {
+   "label": "Load Current Sensor",
+   "definition": "Measures the current consumed by a load",
+   "parent": "brick:Current_Sensor",
+   "quantity": "qudtqk:ElectricCurrent",
+   "applicable_units": []
+  },
+  "Low_Outside_Air_Temperature_Enable_Differential_Sensor": {
+   "label": "Low Outside Air Temperature Enable Differential Sensor",
+   "definition": null,
+   "parent": "brick:Outside_Air_Temperature_Enable_Differential_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Lowest_Exhaust_Air_Static_Pressure_Sensor": {
+   "label": "Lowest Exhaust Air Static Pressure Sensor",
+   "definition": "The lowest observed static pressure of air in exhaust regions of an HVAC system over some period of time",
+   "parent": "brick:Exhaust_Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:StaticPressure",
+   "applicable_units": []
+  },
+  "Luminance_Sensor": {
+   "label": "Luminance Sensor",
+   "definition": "Measures the luminous intensity per unit area of light travelling in a given direction",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Luminance",
+   "applicable_units": []
+  },
+  "Medium_Temperature_Hot_Water_Differential_Pressure_Sensor": {
+   "label": "Medium Temperature Hot Water Differential Pressure Sensor",
+   "definition": "Measures the difference in water pressure between sections of a medium temperature hot water system",
+   "parent": "brick:Hot_Water_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Medium_Temperature_Hot_Water_Discharge_Temperature_Sensor": {
+   "label": "Medium Temperature Hot Water Discharge Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Discharge_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Medium_Temperature_Hot_Water_Return_Temperature_Sensor": {
+   "label": "Medium Temperature Hot Water Return Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Return_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Medium_Temperature_Hot_Water_Supply_Temperature_Sensor": {
+   "label": "Medium Temperature Hot Water Supply Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Hot_Water_Supply_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Methane_Level_Sensor": {
+   "label": "Methane Level Sensor",
+   "definition": "Measures the concentration of methane in air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Methane_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Mixed_Air_Flow_Sensor": {
+   "label": "Mixed Air Flow Sensor",
+   "definition": "Measures the rate of flow of mixed air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Mixed_Air_Humidity_Sensor": {
+   "label": "Mixed Air Humidity Sensor",
+   "definition": "Measures the humidity of mixed air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Mixed_Air_Temperature_Sensor": {
+   "label": "Mixed Air Temperature Sensor",
+   "definition": "Measures the temperature of mixed air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Motion_Sensor": {
+   "label": "Motion Sensor",
+   "definition": "Detects the presence of motion in some area",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Motor_Current_Sensor": {
+   "label": "Motor Current Sensor",
+   "definition": "Measures the current consumed by a motor",
+   "parent": "brick:Current_Sensor",
+   "quantity": "qudtqk:ElectricCurrent",
+   "applicable_units": []
+  },
+  "Motor_Speed_Sensor": {
+   "label": "Motor Speed Sensor",
+   "definition": null,
+   "parent": "brick:Speed_Sensor",
+   "quantity": "brick:Speed",
+   "applicable_units": [
+    "BFT",
+    "DEG-PER-HR",
+    "DEG-PER-MIN",
+    "DEG-PER-SEC",
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "FT3-PER-MIN-FT2",
+    "GigaHZ-M",
+    "HZ-M",
+    "IN-PER-YR",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC",
+    "MegaHZ-M",
+    "MicroM-PER-MIN",
+    "MicroM-PER-SEC",
+    "RAD-PER-HR",
+    "RAD-PER-MIN",
+    "RAD-PER-SEC",
+    "YD-PER-HR",
+    "YD-PER-MIN",
+    "YD-PER-SEC"
+   ]
+  },
+  "Motor_Torque_Sensor": {
+   "label": "Motor Torque Sensor",
+   "definition": "Measures the torque, or rotating power, of a motor",
+   "parent": "brick:Torque_Sensor",
+   "quantity": "qudtqk:Torque",
+   "applicable_units": []
+  },
+  "NO2_Level_Sensor": {
+   "label": "NO2 Level Sensor",
+   "definition": "Measures the concentration of NO2 in air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:NO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Natural_Gas_Flow_Sensor": {
+   "label": "Natural Gas Flow Sensor",
+   "definition": "Measures the rate of flow of natural gas",
+   "parent": "brick:Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Natural_Gas_Temperature_Sensor": {
+   "label": "Natural Gas Temperature Sensor",
+   "definition": "Measures the temperature of natural gas",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Natural_Gas_Usage_Sensor": {
+   "label": "Natural Gas Usage Sensor",
+   "definition": "Measures the amount of natural gas that is consumed or used, over some period of time",
+   "parent": "brick:Usage_Sensor",
+   "quantity": "qudtqk:Volume",
+   "applicable_units": []
+  },
+  "Occupancy_Count_Sensor": {
+   "label": "Occupancy Count Sensor",
+   "definition": "Sensors measuring the number of people in an area",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Occupancy_Count",
+   "applicable_units": []
+  },
+  "Occupancy_Sensor": {
+   "label": "Occupancy Sensor",
+   "definition": "Detects occupancy of some space or area",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Occupancy",
+   "applicable_units": []
+  },
+  "On_Timer_Sensor": {
+   "label": "On Timer Sensor",
+   "definition": "Measures the duration for which a device was in an active or \\",
+   "parent": "brick:Duration_Sensor",
+   "quantity": "qudtqk:Time",
+   "applicable_units": []
+  },
+  "Output_Frequency_Sensor": {
+   "label": "Output Frequency Sensor",
+   "definition": null,
+   "parent": "brick:Frequency_Sensor",
+   "quantity": "qudtqk:Frequency",
+   "applicable_units": []
+  },
+  "Output_Voltage_Sensor": {
+   "label": "Output Voltage Sensor",
+   "definition": "Measures the voltage output by some process or device",
+   "parent": "brick:Voltage_Sensor",
+   "quantity": "qudtqk:Voltage",
+   "applicable_units": []
+  },
+  "Outside_Air_CO2_Sensor": {
+   "label": "Outside Air CO2 Sensor",
+   "definition": "Measures the concentration of CO2 in outside air",
+   "parent": "brick:CO2_Sensor",
+   "quantity": "brick:CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Outside_Air_CO_Sensor": {
+   "label": "Outside Air CO Sensor",
+   "definition": "Measures the concentration of CO in outside air",
+   "parent": "brick:CO_Sensor",
+   "quantity": "brick:CO_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Outside_Air_Dewpoint_Sensor": {
+   "label": "Outside Air Dewpoint Sensor",
+   "definition": "Senses the dewpoint temperature of outside air",
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Outside_Air_Enthalpy_Sensor": {
+   "label": "Outside Air Enthalpy Sensor",
+   "definition": "Measures the total heat content of outside air",
+   "parent": "brick:Air_Enthalpy_Sensor",
+   "quantity": "qudtqk:Enthalpy",
+   "applicable_units": []
+  },
+  "Outside_Air_Flow_Sensor": {
+   "label": "Outside Air Flow Sensor",
+   "definition": "Measures the rate of flow of outside air into the system",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Outside_Air_Grains_Sensor": {
+   "label": "Outside Air Grains Sensor",
+   "definition": "Measures the mass of water vapor in outside air",
+   "parent": "brick:Air_Grains_Sensor",
+   "quantity": "brick:GrainsOfMoisture",
+   "applicable_units": [
+    "GRAIN"
+   ]
+  },
+  "Outside_Air_Humidity_Sensor": {
+   "label": "Outside Air Humidity Sensor",
+   "definition": "Measures the relative humidity of outside air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Outside_Air_Temperature_Enable_Differential_Sensor": {
+   "label": "Outside Air Temperature Enable Differential Sensor",
+   "definition": null,
+   "parent": "brick:Outside_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Outside_Air_Temperature_Sensor": {
+   "label": "Outside Air Temperature Sensor",
+   "definition": "Measures the temperature of outside air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Outside_Air_Wet_Bulb_Temperature_Sensor": {
+   "label": "Outside Air Wet Bulb Temperature Sensor",
+   "definition": "A sensor measuring the wet-bulb temperature of outside air",
+   "parent": "brick:Air_Wet_Bulb_Temperature_Sensor",
+   "quantity": "brick:Wet_Bulb_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ]
+  },
+  "Outside_Face_Surface_Temperature_Sensor": {
+   "label": "Outside Face Surface Temperature Sensor",
+   "definition": "Measures the outside surface (relative to the space) of the radiant panel of a radiant heating and cooling HVAC system.",
+   "parent": "brick:Radiant_Panel_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Outside_Illuminance_Sensor": {
+   "label": "Outside Illuminance Sensor",
+   "definition": "Measures the total luminous flux incident on an outside, per unit area",
+   "parent": "brick:Illuminance_Sensor",
+   "quantity": "qudtqk:Illuminance",
+   "applicable_units": []
+  },
+  "Ozone_Level_Sensor": {
+   "label": "Ozone Level Sensor",
+   "definition": "Measures the concentration of ozone in air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Ozone_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PIR_Sensor": {
+   "label": "PIR Sensor",
+   "definition": "Detects the presense of motion in some area using the differential change in infrared intensity between two or more receptors",
+   "parent": "brick:Motion_Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "PM10_Level_Sensor": {
+   "label": "PM10 Level Sensor",
+   "definition": "Detects level of particulates of size 10 microns",
+   "parent": "brick:PM10_Sensor",
+   "quantity": "brick:PM10_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PM10_Sensor": {
+   "label": "PM10 Sensor",
+   "definition": "Detects matter of size 10 microns",
+   "parent": "brick:Particulate_Matter_Sensor",
+   "quantity": "brick:PM10_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PM1_Level_Sensor": {
+   "label": "PM1 Level Sensor",
+   "definition": "Detects level of particulates of size 1 microns",
+   "parent": "brick:PM1_Sensor",
+   "quantity": "brick:PM1_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PM1_Sensor": {
+   "label": "PM1 Sensor",
+   "definition": "Detects matter of size 1 micron",
+   "parent": "brick:Particulate_Matter_Sensor",
+   "quantity": "brick:PM1_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PM2.5_Level_Sensor": {
+   "label": "PM2.5 Level Sensor",
+   "definition": "Detects level of particulates of size 2.5 microns",
+   "parent": "brick:PM2.5_Sensor",
+   "quantity": "brick:PM2.5_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PM2.5_Sensor": {
+   "label": "PM2.5 Sensor",
+   "definition": "Detects matter of size 2.5 microns",
+   "parent": "brick:Particulate_Matter_Sensor",
+   "quantity": "brick:PM2.5_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "PV_Current_Output_Sensor": {
+   "label": "PV Current Output Sensor",
+   "definition": "See Photovoltaic_Current_Output_Sensor",
+   "parent": "brick:Current_Output_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Particulate_Matter_Sensor": {
+   "label": "Particulate Matter Sensor",
+   "definition": "Detects pollutants in the ambient air",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Air_Quality",
+   "applicable_units": []
+  },
+  "Peak_Demand_Sensor": {
+   "label": "Peak Demand Sensor",
+   "definition": "The peak power consumed by a process over some period of time",
+   "parent": "brick:Demand_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Photovoltaic_Current_Output_Sensor": {
+   "label": "Photovoltaic Current Output Sensor",
+   "definition": "Senses the amperes of electrical current produced as output by a photovoltaic device",
+   "parent": "brick:Current_Output_Sensor",
+   "quantity": "qudtqk:ElectricCurrent",
+   "applicable_units": []
+  },
+  "Piezoelectric_Sensor": {
+   "label": "Piezoelectric Sensor",
+   "definition": "Senses changes pressure, acceleration, temperature, force or strain via the piezoelectric effect",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Position_Sensor": {
+   "label": "Position Sensor",
+   "definition": "Measures the current position of a component in terms of a fraction of its full range of motion",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Position",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Power_Factor_Sensor": {
+   "label": "Power Factor Sensor",
+   "definition": "Sensors measuring power Factor, under periodic conditions, is the ratio of the absolute value of the active power (P) to the apparent power (S).",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:PowerFactor",
+   "applicable_units": []
+  },
+  "Power_Sensor": {
+   "label": "Power Sensor",
+   "definition": "Measures the amount of instantaneous power consumed",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Preheat_Discharge_Air_Temperature_Sensor": {
+   "label": "Preheat Discharge Air Temperature Sensor",
+   "definition": "Measures the temperature of discharge air before heating is applied",
+   "parent": "brick:Supply_Air_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Preheat_Supply_Air_Temperature_Sensor": {
+   "label": "Preheat Supply Air Temperature Sensor",
+   "definition": "Measures the temperature of supply air before it is heated",
+   "parent": "brick:Supply_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Pressure_Sensor": {
+   "label": "Pressure Sensor",
+   "definition": "Measure the amount of force acting on a unit area",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Radiant_Panel_Temperature_Sensor": {
+   "label": "Radiant Panel Temperature Sensor",
+   "definition": "Measures the temperature of the radiant panel of the radiant heating and cooling HVAC system.",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Radon_Concentration_Sensor": {
+   "label": "Radon Concentration Sensor",
+   "definition": "Measures the concentration of radioactivity due to radon",
+   "parent": "brick:Air_Quality_Sensor",
+   "quantity": "brick:Radon_Concentration",
+   "applicable_units": [
+    "BQ-PER-M3"
+   ]
+  },
+  "Rain_Duration_Sensor": {
+   "label": "Rain Duration Sensor",
+   "definition": "Measures the duration of precipitation within some time frame",
+   "parent": "brick:Duration_Sensor",
+   "quantity": "qudtqk:Time",
+   "applicable_units": []
+  },
+  "Rain_Level_Sensor": {
+   "label": "Rain Level Sensor",
+   "definition": "Measures the amount of precipitation fallen",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Precipitation",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ]
+  },
+  "Reactive_Energy_Sensor": {
+   "label": "Reactive Energy Sensor",
+   "definition": "Measures the integral of reactive power",
+   "parent": "brick:Electric_Energy_Sensor",
+   "quantity": "brick:Reactive_Energy",
+   "applicable_units": [
+    "KiloV-A_Reactive-HR",
+    "MegaV-A_Reactive-HR",
+    "V-A_Reactive-HR"
+   ]
+  },
+  "Reactive_Power_Sensor": {
+   "label": "Reactive Power Sensor",
+   "definition": "Measures the portion of power that, averaged over a complete cycle of the AC waveform, is due to stored energy which returns to the source in each cycle",
+   "parent": "brick:Electric_Power_Sensor",
+   "quantity": "qudtqk:ReactivePower",
+   "applicable_units": []
+  },
+  "Refrigerant_Level_Sensor": {
+   "label": "Refrigerant Level Sensor",
+   "definition": null,
+   "parent": "brick:Sensor",
+   "quantity": "brick:Level",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ]
+  },
+  "Relative_Humidity_Sensor": {
+   "label": "Relative Humidity Sensor",
+   "definition": "Measures the present state of absolute humidity relative to a maximum humidity given the same temperature",
+   "parent": "brick:Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Return_Air_CO2_Sensor": {
+   "label": "Return Air CO2 Sensor",
+   "definition": "Measures the concentration of CO2 in return air",
+   "parent": "brick:CO2_Sensor",
+   "quantity": "brick:CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Return_Air_CO_Sensor": {
+   "label": "Return Air CO Sensor",
+   "definition": "Measures the concentration of CO in return air",
+   "parent": "brick:CO_Sensor",
+   "quantity": "brick:CO_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Return_Air_Dewpoint_Sensor": {
+   "label": "Return Air Dewpoint Sensor",
+   "definition": "Senses the dewpoint temperature of return air",
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Return_Air_Differential_Pressure_Sensor": {
+   "label": "Return Air Differential Pressure Sensor",
+   "definition": "Measures the difference in pressure between the return and supply side",
+   "parent": "brick:Air_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Return_Air_Enthalpy_Sensor": {
+   "label": "Return Air Enthalpy Sensor",
+   "definition": "Measures the total heat content of return air",
+   "parent": "brick:Air_Enthalpy_Sensor",
+   "quantity": "qudtqk:Enthalpy",
+   "applicable_units": []
+  },
+  "Return_Air_Flow_Sensor": {
+   "label": "Return Air Flow Sensor",
+   "definition": "Measures the rate of flow of return air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Return_Air_Grains_Sensor": {
+   "label": "Return Air Grains Sensor",
+   "definition": "Measures the mass of water vapor in return air",
+   "parent": "brick:Air_Grains_Sensor",
+   "quantity": "brick:GrainsOfMoisture",
+   "applicable_units": [
+    "GRAIN"
+   ]
+  },
+  "Return_Air_Humidity_Sensor": {
+   "label": "Return Air Humidity Sensor",
+   "definition": "Measures the relative humidity of return air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Return_Air_Temperature_Sensor": {
+   "label": "Return Air Temperature Sensor",
+   "definition": "Measures the temperature of return air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Return_Condenser_Water_Flow_Sensor": {
+   "label": "Return Condenser Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Return_Condenser_Water_Temperature_Sensor": {
+   "label": "Return Condenser Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Return_Water_Flow_Sensor": {
+   "label": "Return Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Return_Water_Temperature_Sensor": {
+   "label": "Return Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Room_Air_Temperature_Sensor": {
+   "label": "Room Air Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Run_Time_Sensor": {
+   "label": "Run Time Sensor",
+   "definition": "Measures the duration for which a device was in an active or \\",
+   "parent": "brick:Duration_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Sash_Position_Sensor": {
+   "label": "Sash Position Sensor",
+   "definition": "Measures the current position of a sash in terms of the percent of fully open",
+   "parent": "brick:Position_Sensor",
+   "quantity": "brick:Position",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Sensor": {
+   "label": "Sensor",
+   "definition": "A Sensor is an input point that represents the value of a device or instrument designed to detect and measure a variable (ASHRAE Dictionary).",
+   "parent": "brick:Point",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Soil_Temperature_Sensor": {
+   "label": "Soil Temperature Sensor",
+   "definition": "Measures the temperature of soil",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Solar_Azimuth_Angle_Sensor": {
+   "label": "Solar Azimuth Angle Sensor",
+   "definition": "Measures the azimuth angle of the sun",
+   "parent": "brick:Angle_Sensor",
+   "quantity": "qudtqk:Angle",
+   "applicable_units": []
+  },
+  "Solar_Irradiance_Sensor": {
+   "label": "Solar Irradiance Sensor",
+   "definition": "Measures solar irradiance levels for photovoltaic systems",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Solar_Irradiance",
+   "applicable_units": [
+    "W-PER-M2"
+   ]
+  },
+  "Solar_Radiance_Sensor": {
+   "label": "Solar Radiance Sensor",
+   "definition": null,
+   "parent": "brick:Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Solar_Zenith_Angle_Sensor": {
+   "label": "Solar Zenith Angle Sensor",
+   "definition": "Measures the zenith angle of the sun",
+   "parent": "brick:Angle_Sensor",
+   "quantity": "qudtqk:Angle",
+   "applicable_units": []
+  },
+  "Speed_Sensor": {
+   "label": "Speed Sensor",
+   "definition": "Measures the magnitude of velocity of some form of movement",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Speed",
+   "applicable_units": [
+    "BFT",
+    "DEG-PER-HR",
+    "DEG-PER-MIN",
+    "DEG-PER-SEC",
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "FT3-PER-MIN-FT2",
+    "GigaHZ-M",
+    "HZ-M",
+    "IN-PER-YR",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC",
+    "MegaHZ-M",
+    "MicroM-PER-MIN",
+    "MicroM-PER-SEC",
+    "RAD-PER-HR",
+    "RAD-PER-MIN",
+    "RAD-PER-SEC",
+    "YD-PER-HR",
+    "YD-PER-MIN",
+    "YD-PER-SEC"
+   ]
+  },
+  "Static_Pressure_Sensor": {
+   "label": "Static Pressure Sensor",
+   "definition": "Measures resistance to airflow in a heating and cooling system's components and duct work",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Steam_Usage_Sensor": {
+   "label": "Steam Usage Sensor",
+   "definition": "Measures the amount of steam that is consumed or used, over some period of time",
+   "parent": "brick:Usage_Sensor",
+   "quantity": "qudtqk:Volume",
+   "applicable_units": []
+  },
+  "Supply_Air_Dewpoint_Sensor": {
+   "label": "Supply Air Dewpoint Sensor",
+   "definition": null,
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Supply_Air_Differential_Pressure_Sensor": {
+   "label": "Supply Air Differential Pressure Sensor",
+   "definition": "Measures the difference in pressure between an upstream and downstream of an air duct or other air conduit used to supply air into the building",
+   "parent": "brick:Air_Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Supply_Air_Flow_Sensor": {
+   "label": "Supply Air Flow Sensor",
+   "definition": "Measures the rate of flow of supply air",
+   "parent": "brick:Air_Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Supply_Air_Humidity_Sensor": {
+   "label": "Supply Air Humidity Sensor",
+   "definition": "Measures the relative humidity of supply air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Supply_Air_Static_Pressure_Sensor": {
+   "label": "Supply Air Static Pressure Sensor",
+   "definition": "The static pressure of air within supply regions of an HVAC system",
+   "parent": "brick:Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:StaticPressure",
+   "applicable_units": []
+  },
+  "Supply_Air_Temperature_Sensor": {
+   "label": "Supply Air Temperature Sensor",
+   "definition": "Measures the temperature of supply air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Supply_Air_Velocity_Pressure_Sensor": {
+   "label": "Supply Air Velocity Pressure Sensor",
+   "definition": null,
+   "parent": "brick:Air_Velocity_Pressure_Sensor",
+   "quantity": "qudtqk:DynamicPressure",
+   "applicable_units": []
+  },
+  "Supply_Condenser_Water_Flow_Sensor": {
+   "label": "Supply Condenser Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Supply_Condenser_Water_Temperature_Sensor": {
+   "label": "Supply Condenser Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Condenser_Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Supply_Water_Flow_Sensor": {
+   "label": "Supply Water Flow Sensor",
+   "definition": null,
+   "parent": "brick:Water_Flow_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Supply_Water_Temperature_Sensor": {
+   "label": "Supply Water Temperature Sensor",
+   "definition": null,
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "TVOC_Level_Sensor": {
+   "label": "TVOC Level Sensor",
+   "definition": "A sensor measuring the level of all VOCs in air",
+   "parent": "brick:TVOC_Sensor",
+   "quantity": "brick:TVOC_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "TVOC_Sensor": {
+   "label": "TVOC Sensor",
+   "definition": null,
+   "parent": "brick:Particulate_Matter_Sensor",
+   "quantity": "brick:TVOC_Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ]
+  },
+  "Temperature_Adjust_Sensor": {
+   "label": "Temperature Adjust Sensor",
+   "definition": "Measures user-provided adjustment of temperature",
+   "parent": "brick:Adjust_Sensor",
+   "quantity": "brick:Differential_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ]
+  },
+  "Temperature_Sensor": {
+   "label": "Temperature Sensor",
+   "definition": "Measures temperature: the physical property of matter that quantitatively expresses the common notions of hot and cold",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Thermal_Energy_Usage_Sensor": {
+   "label": "Thermal Energy Usage Sensor",
+   "definition": "A sensor that records the quantity of thermal energy consumed in a given period",
+   "parent": "brick:Energy_Usage_Sensor",
+   "quantity": "qudtqk:ThermalEnergy",
+   "applicable_units": []
+  },
+  "Thermal_Power_Sensor": {
+   "label": "Thermal Power Sensor",
+   "definition": null,
+   "parent": "brick:Power_Sensor",
+   "quantity": "qudtqk:Power",
+   "applicable_units": []
+  },
+  "Torque_Sensor": {
+   "label": "Torque Sensor",
+   "definition": "Measures torque, the tendency of a force to rotate an object about some axis",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Torque",
+   "applicable_units": []
+  },
+  "Underfloor_Air_Plenum_Static_Pressure_Sensor": {
+   "label": "Underfloor Air Plenum Static Pressure Sensor",
+   "definition": "Measures the outward push of air against the plenum surfaces and used to measure the resistance when air moves through the plenum",
+   "parent": "brick:Air_Static_Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Underfloor_Air_Temperature_Sensor": {
+   "label": "Underfloor Air Temperature Sensor",
+   "definition": "Measures the temperature of underfloor air",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Usage_Sensor": {
+   "label": "Usage Sensor",
+   "definition": "Measures the amount of some substance that is consumed or used, over some period of time",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Dimensionless",
+   "applicable_units": []
+  },
+  "Valve_Position_Sensor": {
+   "label": "Valve Position Sensor",
+   "definition": "Measures the current position of a valve in terms of the percent of fully open",
+   "parent": "brick:Position_Sensor",
+   "quantity": "brick:Position",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Velocity_Pressure_Sensor": {
+   "label": "Velocity Pressure Sensor",
+   "definition": "Measures the difference between total pressure and static pressure",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "qudtqk:DynamicPressure",
+   "applicable_units": []
+  },
+  "Voltage_Imbalance_Sensor": {
+   "label": "Voltage Imbalance Sensor",
+   "definition": "A sensor which measures the voltage difference (imbalance) between phases of an electrical system",
+   "parent": "brick:Imbalance_Sensor",
+   "quantity": "brick:Voltage_Imbalance",
+   "applicable_units": [
+    "PERCENT"
+   ]
+  },
+  "Voltage_Sensor": {
+   "label": "Voltage Sensor",
+   "definition": "Measures the voltage of an electrical device or object",
+   "parent": "brick:Sensor",
+   "quantity": "qudtqk:Voltage",
+   "applicable_units": []
+  },
+  "Warm_Cool_Adjust_Sensor": {
+   "label": "Warm Cool Adjust Sensor",
+   "definition": "User provided adjustment of zone temperature, typically in the range of +/- 5 degrees",
+   "parent": "brick:Adjust_Sensor",
+   "quantity": "brick:Differential_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ]
+  },
+  "Warmest_Zone_Air_Temperature_Sensor": {
+   "label": "Warmest Zone Air Temperature Sensor",
+   "definition": "The zone temperature that is warmest; drives the supply temperature of cold air. A computed value rather than a physical sensor. Also referred to as a 'Highest Zone Air Temperature Sensor'",
+   "parent": "brick:Zone_Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Waste_Amount_Sensor": {
+   "label": "Waste Amount Sensor",
+   "definition": "A metric used for measuring the quantity of waste generated in a building.",
+   "parent": "brick:Sensor",
+   "quantity": null,
+   "applicable_units": []
+  },
+  "Water_Differential_Pressure_Sensor": {
+   "label": "Water Differential Pressure Sensor",
+   "definition": "Measures the difference in water pressure between two points in a system.",
+   "parent": "brick:Differential_Pressure_Sensor",
+   "quantity": "brick:Differential_Pressure",
+   "applicable_units": []
+  },
+  "Water_Differential_Temperature_Sensor": {
+   "label": "Water Differential Temperature Sensor",
+   "definition": "Measures the difference in water temperature between an upstream and downstream point in a pipe or conduit",
+   "parent": "brick:Water_Temperature_Sensor",
+   "quantity": "brick:Differential_Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ]
+  },
+  "Water_Flow_Sensor": {
+   "label": "Water Flow Sensor",
+   "definition": "Measures the rate of flow of water",
+   "parent": "brick:Flow_Sensor",
+   "quantity": "qudtqk:VolumeFlowRate",
+   "applicable_units": []
+  },
+  "Water_Level_Sensor": {
+   "label": "Water Level Sensor",
+   "definition": "Measures the height/level of water in some container",
+   "parent": "brick:Sensor",
+   "quantity": "brick:Level",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ]
+  },
+  "Water_Pressure_Sensor": {
+   "label": "Water Pressure Sensor",
+   "definition": "Measures the pressure exerted by water in a system.",
+   "parent": "brick:Pressure_Sensor",
+   "quantity": "qudtqk:Pressure",
+   "applicable_units": []
+  },
+  "Water_Temperature_Sensor": {
+   "label": "Water Temperature Sensor",
+   "definition": "Measures the temperature of water",
+   "parent": "brick:Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Water_Usage_Sensor": {
+   "label": "Water Usage Sensor",
+   "definition": "Measures the amount of water that is consumed, over some period of time",
+   "parent": "brick:Usage_Sensor",
+   "quantity": "qudtqk:Volume",
+   "applicable_units": []
+  },
+  "Wind_Direction_Sensor": {
+   "label": "Wind Direction Sensor",
+   "definition": "Measures the direction of wind in degrees relative to North",
+   "parent": "brick:Direction_Sensor",
+   "quantity": "brick:Wind_Direction",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ]
+  },
+  "Wind_Speed_Sensor": {
+   "label": "Wind Speed Sensor",
+   "definition": "Measured speed of wind, caused by air moving from high to low pressure",
+   "parent": "brick:Speed_Sensor",
+   "quantity": "brick:Linear_Speed",
+   "applicable_units": [
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC"
+   ]
+  },
+  "Zone_Air_Dewpoint_Sensor": {
+   "label": "Zone Air Dewpoint Sensor",
+   "definition": "Measures dewpoint of zone air",
+   "parent": "brick:Dewpoint_Sensor",
+   "quantity": "qudtqk:DewPointTemperature",
+   "applicable_units": []
+  },
+  "Zone_Air_Humidity_Sensor": {
+   "label": "Zone Air Humidity Sensor",
+   "definition": "Measures the relative humidity of zone air",
+   "parent": "brick:Relative_Humidity_Sensor",
+   "quantity": "qudtqk:RelativeHumidity",
+   "applicable_units": []
+  },
+  "Zone_Air_Temperature_Sensor": {
+   "label": "Zone Air Temperature Sensor",
+   "definition": "A physical or virtual sensor which represents the temperature of an HVAC Zone",
+   "parent": "brick:Air_Temperature_Sensor",
+   "quantity": "qudtqk:Temperature",
+   "applicable_units": []
+  },
+  "Zone_CO2_Level_Sensor": {
+   "label": "Zone CO2 Level Sensor",
+   "definition": "A physical or virtual sensor which represents the CO2 level of an HVAC Zone",
+   "parent": "brick:CO2_Level_Sensor",
+   "quantity": "brick:CO2_Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ]
+  }
+ },
+ "quantities": {
+  "brick:Active_Energy": {
+   "label": "Active Energy",
+   "applicable_units": [
+    "KiloW-HR",
+    "MegaW-HR",
+    "W-HR"
+   ],
+   "broader": [
+    "brick:Electric_Energy"
+   ]
+  },
+  "brick:Air_Quality": {
+   "label": "Air Quality",
+   "applicable_units": [],
+   "broader": []
+  },
+  "brick:Alternating_Current_Frequency": {
+   "label": "Alternating Current Frequency",
+   "applicable_units": [
+    "GigaHZ",
+    "HZ",
+    "KiloHZ",
+    "MegaHZ"
+   ],
+   "broader": [
+    "qudtqk:Frequency"
+   ]
+  },
+  "brick:Ammonia_Concentration": {
+   "label": "Ammonia Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:Apparent_Energy": {
+   "label": "Apparent Energy",
+   "applicable_units": [
+    "KiloV-A-HR",
+    "MegaV-A-HR",
+    "V-A-HR"
+   ],
+   "broader": [
+    "brick:Electric_Energy"
+   ]
+  },
+  "brick:CO2_Concentration": {
+   "label": "CO2 Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:CO_Concentration": {
+   "label": "CO Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:Cloudage": {
+   "label": "Cloudage",
+   "applicable_units": [
+    "OKTA"
+   ],
+   "broader": [
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Current_Angle": {
+   "label": "Current Angle",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ],
+   "broader": [
+    "brick:Phasor_Angle"
+   ]
+  },
+  "brick:Current_Imbalance": {
+   "label": "Current Imbalance",
+   "applicable_units": [
+    "PERCENT"
+   ],
+   "broader": [
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Current_Total_Harmonic_Distortion": {
+   "label": "Current Total Harmonic Distortion",
+   "applicable_units": [
+    "DeciB_M",
+    "PERCENT"
+   ],
+   "broader": [
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Differential_CO2_Concentration": {
+   "label": "Differential CO2 Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:CO2_Concentration"
+   ]
+  },
+  "brick:Differential_CO_Concentration": {
+   "label": "Differential CO Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:CO_Concentration"
+   ]
+  },
+  "brick:Differential_Dry_Bulb_Temperature": {
+   "label": "Differential Dry Bulb Temperature",
+   "applicable_units": [],
+   "broader": [
+    "brick:Dry_Bulb_Temperature"
+   ]
+  },
+  "brick:Differential_Dynamic_Pressure": {
+   "label": "Differential Dynamic Pressure",
+   "applicable_units": [
+    "ATM",
+    "ATM_T",
+    "BAR",
+    "BARAD",
+    "BARYE",
+    "CentiBAR",
+    "CentiM_H2O",
+    "CentiM_H2O_4DEG_C",
+    "CentiM_HG",
+    "CentiM_HG_0DEG_C",
+    "DYN-PER-CentiM2",
+    "DecaPA",
+    "DeciBAR",
+    "FT_H2O",
+    "FT_H2O_39dot2DEG_F",
+    "FT_HG",
+    "GM_F-PER-CentiM2",
+    "GigaPA",
+    "HectoBAR",
+    "HectoPA",
+    "IN_H2O",
+    "IN_H2O_39dot2DEG_F",
+    "IN_H2O_60DEG_F",
+    "IN_HG",
+    "IN_HG_32DEG_F",
+    "IN_HG_60DEG_F",
+    "KIP_F-PER-IN2",
+    "KiloBAR",
+    "KiloGM-PER-M-SEC2",
+    "KiloGM_F-PER-CentiM2",
+    "KiloGM_F-PER-M2",
+    "KiloGM_F-PER-MilliM2",
+    "KiloLB_F-PER-IN2",
+    "KiloN-PER-M2",
+    "KiloPA",
+    "KiloPA_A",
+    "LB_F-PER-FT2",
+    "LB_F-PER-IN2",
+    "M_H2O",
+    "MegaBAR",
+    "MegaPA",
+    "MegaPSI",
+    "MicroATM",
+    "MicroBAR",
+    "MicroPA",
+    "MicroTORR",
+    "MilliBAR",
+    "MilliM_H2O",
+    "MilliM_HG",
+    "MilliM_HGA",
+    "MilliPA",
+    "MilliTORR",
+    "N-PER-CentiM2",
+    "N-PER-M2",
+    "N-PER-MilliM2",
+    "PA",
+    "PDL-PER-FT2",
+    "PDL-PER-IN2",
+    "PSI",
+    "PicoPA",
+    "PlanckPressure",
+    "TORR"
+   ],
+   "broader": [
+    "brick:Differential_Pressure"
+   ]
+  },
+  "brick:Differential_Pressure": {
+   "label": "Differential Pressure",
+   "applicable_units": [],
+   "broader": []
+  },
+  "brick:Differential_Static_Pressure": {
+   "label": "Differential Static Pressure",
+   "applicable_units": [
+    "ATM",
+    "ATM_T",
+    "BAR",
+    "BARAD",
+    "BARYE",
+    "CentiBAR",
+    "CentiM_H2O",
+    "CentiM_H2O_4DEG_C",
+    "CentiM_HG",
+    "CentiM_HG_0DEG_C",
+    "DYN-PER-CentiM2",
+    "DecaPA",
+    "DeciBAR",
+    "FT_H2O",
+    "FT_H2O_39dot2DEG_F",
+    "FT_HG",
+    "GM_F-PER-CentiM2",
+    "GigaPA",
+    "HectoBAR",
+    "HectoPA",
+    "IN_H2O",
+    "IN_H2O_39dot2DEG_F",
+    "IN_H2O_60DEG_F",
+    "IN_HG",
+    "IN_HG_32DEG_F",
+    "IN_HG_60DEG_F",
+    "KIP_F-PER-IN2",
+    "KiloBAR",
+    "KiloGM-PER-M-SEC2",
+    "KiloGM_F-PER-CentiM2",
+    "KiloGM_F-PER-M2",
+    "KiloGM_F-PER-MilliM2",
+    "KiloLB_F-PER-IN2",
+    "KiloN-PER-M2",
+    "KiloPA",
+    "KiloPA_A",
+    "LB_F-PER-FT2",
+    "LB_F-PER-IN2",
+    "M_H2O",
+    "MegaBAR",
+    "MegaPA",
+    "MegaPSI",
+    "MicroATM",
+    "MicroBAR",
+    "MicroPA",
+    "MicroTORR",
+    "MilliBAR",
+    "MilliM_H2O",
+    "MilliM_HG",
+    "MilliM_HGA",
+    "MilliPA",
+    "MilliTORR",
+    "N-PER-CentiM2",
+    "N-PER-M2",
+    "N-PER-MilliM2",
+    "PA",
+    "PDL-PER-FT2",
+    "PDL-PER-IN2",
+    "PSI",
+    "PicoPA",
+    "PlanckPressure",
+    "TORR"
+   ],
+   "broader": [
+    "brick:Differential_Pressure"
+   ]
+  },
+  "brick:Differential_Temperature": {
+   "label": "Differential Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "DEG_R",
+    "DecaK",
+    "K",
+    "MegaK",
+    "MilliDEG_C",
+    "MilliK",
+    "PlanckTemperature"
+   ],
+   "broader": []
+  },
+  "brick:Direction": {
+   "label": "Direction",
+   "applicable_units": [],
+   "broader": []
+  },
+  "brick:Dry_Bulb_Temperature": {
+   "label": "Dry Bulb Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ],
+   "broader": [
+    "qudtqk:Temperature"
+   ]
+  },
+  "brick:Electric_Energy": {
+   "label": "Electric Energy",
+   "applicable_units": [
+    "J",
+    "KiloV-A-HR",
+    "KiloV-A_Reactive-HR",
+    "KiloW-HR",
+    "MegaV-A-HR",
+    "MegaV-A_Reactive-HR",
+    "MegaW-HR",
+    "V-A-HR",
+    "V-A_Reactive-HR",
+    "W-HR"
+   ],
+   "broader": [
+    "qudtqk:Energy"
+   ]
+  },
+  "brick:Formaldehyde_Concentration": {
+   "label": "Formaldehyde Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:GrainsOfMoisture": {
+   "label": "GrainsOfMoisture",
+   "applicable_units": [
+    "GRAIN"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:Mass"
+   ]
+  },
+  "brick:Level": {
+   "label": "Level",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ],
+   "broader": [
+    "qudtqk:Length"
+   ]
+  },
+  "brick:Linear_Speed": {
+   "label": "Linear Speed",
+   "applicable_units": [
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC"
+   ],
+   "broader": [
+    "brick:Speed",
+    "qudtqk:Speed"
+   ]
+  },
+  "brick:Methane_Concentration": {
+   "label": "Methane Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:NO2_Concentration": {
+   "label": "NO2 Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality"
+   ]
+  },
+  "brick:Occupancy": {
+   "label": "Occupancy",
+   "applicable_units": [],
+   "broader": []
+  },
+  "brick:Occupancy_Count": {
+   "label": "Occupancy Count",
+   "applicable_units": [],
+   "broader": [
+    "brick:Occupancy",
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Occupancy_Percentage": {
+   "label": "Occupancy Percentage",
+   "applicable_units": [
+    "PERCENT"
+   ],
+   "broader": [
+    "brick:Occupancy",
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Operative_Temperature": {
+   "label": "Operative Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ],
+   "broader": [
+    "qudtqk:Temperature"
+   ]
+  },
+  "brick:Ozone_Concentration": {
+   "label": "Ozone Concentration",
+   "applicable_units": [
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:PM10_Concentration": {
+   "label": "PM10 Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality"
+   ]
+  },
+  "brick:PM1_Concentration": {
+   "label": "PM1 Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality"
+   ]
+  },
+  "brick:PM2.5_Concentration": {
+   "label": "PM2.5 Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality"
+   ]
+  },
+  "brick:Phasor_Angle": {
+   "label": "Phasor Angle",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ],
+   "broader": [
+    "qudtqk:PlaneAngle"
+   ]
+  },
+  "brick:Phasor_Magnitude": {
+   "label": "Phasor Magnitude",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ],
+   "broader": []
+  },
+  "brick:Position": {
+   "label": "Position",
+   "applicable_units": [
+    "PERCENT"
+   ],
+   "broader": [
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Precipitation": {
+   "label": "Precipitation",
+   "applicable_units": [
+    "CentiM",
+    "DeciM",
+    "FT",
+    "IN",
+    "KiloM",
+    "M",
+    "MicroM",
+    "MilliM",
+    "YD"
+   ],
+   "broader": [
+    "brick:Level",
+    "qudtqk:Length"
+   ]
+  },
+  "brick:Radiant_Temperature": {
+   "label": "Radiant Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ],
+   "broader": [
+    "qudtqk:Temperature"
+   ]
+  },
+  "brick:Radon_Concentration": {
+   "label": "Radon Concentration",
+   "applicable_units": [
+    "BQ-PER-M3"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:ActivityConcentration"
+   ]
+  },
+  "brick:Reactive_Energy": {
+   "label": "Reactive Energy",
+   "applicable_units": [
+    "KiloV-A_Reactive-HR",
+    "MegaV-A_Reactive-HR",
+    "V-A_Reactive-HR"
+   ],
+   "broader": [
+    "brick:Electric_Energy"
+   ]
+  },
+  "brick:Rotational_Speed": {
+   "label": "Rotational Speed",
+   "applicable_units": [
+    "DEG-PER-HR",
+    "DEG-PER-MIN",
+    "DEG-PER-SEC",
+    "RAD-PER-HR",
+    "RAD-PER-MIN",
+    "RAD-PER-SEC"
+   ],
+   "broader": [
+    "brick:Speed",
+    "qudtqk:Frequency",
+    "qudtqk:Speed"
+   ]
+  },
+  "brick:Solar_Irradiance": {
+   "label": "Solar Irradiance",
+   "applicable_units": [
+    "W-PER-M2"
+   ],
+   "broader": [
+    "qudtqk:Irradiance"
+   ]
+  },
+  "brick:Solar_Radiance": {
+   "label": "Solar Radiance",
+   "applicable_units": [
+    "W-PER-M2-SR"
+   ],
+   "broader": [
+    "qudtqk:Radiance"
+   ]
+  },
+  "brick:Speed": {
+   "label": "Speed",
+   "applicable_units": [
+    "BFT",
+    "DEG-PER-HR",
+    "DEG-PER-MIN",
+    "DEG-PER-SEC",
+    "FT-PER-HR",
+    "FT-PER-SEC",
+    "FT3-PER-MIN-FT2",
+    "GigaHZ-M",
+    "HZ-M",
+    "IN-PER-YR",
+    "KiloM-PER-HR",
+    "KiloM-PER-SEC",
+    "M-PER-HR",
+    "M-PER-SEC",
+    "MI-PER-HR",
+    "MI-PER-SEC",
+    "MegaHZ-M",
+    "MicroM-PER-MIN",
+    "MicroM-PER-SEC",
+    "RAD-PER-HR",
+    "RAD-PER-MIN",
+    "RAD-PER-SEC",
+    "YD-PER-HR",
+    "YD-PER-MIN",
+    "YD-PER-SEC"
+   ],
+   "broader": []
+  },
+  "brick:TVOC_Concentration": {
+   "label": "TVOC Concentration",
+   "applicable_units": [
+    "MicroGM-PER-M3",
+    "PPB",
+    "PPM"
+   ],
+   "broader": [
+    "brick:Air_Quality",
+    "qudtqk:DimensionlessRatio"
+   ]
+  },
+  "brick:Voltage_Angle": {
+   "label": "Voltage Angle",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ],
+   "broader": [
+    "brick:Phasor_Angle"
+   ]
+  },
+  "brick:Voltage_Imbalance": {
+   "label": "Voltage Imbalance",
+   "applicable_units": [
+    "PERCENT"
+   ],
+   "broader": [
+    "qudtqk:Dimensionless"
+   ]
+  },
+  "brick:Volume": {
+   "label": "Volume",
+   "applicable_units": [
+    "AC-FT",
+    "AC-FT_US",
+    "ANGSTROM3",
+    "BBL",
+    "BBL_UK_PET",
+    "BU_US_DRY",
+    "CentiM3",
+    "DecaL",
+    "DecaM3",
+    "DeciL",
+    "DeciM3",
+    "FBM",
+    "FT3",
+    "FemtoL",
+    "GI_UK",
+    "GI_US",
+    "GT",
+    "HectoL",
+    "IN3",
+    "KiloCubicFT",
+    "KiloL",
+    "L",
+    "M3",
+    "MI3",
+    "MI_UK3",
+    "MegaL",
+    "MicroL",
+    "MicroM3",
+    "MilliL",
+    "MilliM3",
+    "NT",
+    "NanoL",
+    "OZ_VOL_UK",
+    "PINT",
+    "PINT_UK",
+    "PK_UK",
+    "PicoL",
+    "PlanckVolume",
+    "QT_UK",
+    "QT_US",
+    "STANDARD",
+    "STR",
+    "TBSP",
+    "TON_Register",
+    "TON_SHIPPING_UK",
+    "TON_SHIPPING_US",
+    "TSP",
+    "YD3"
+   ],
+   "broader": []
+  },
+  "brick:Wet_Bulb_Temperature": {
+   "label": "Wet Bulb Temperature",
+   "applicable_units": [
+    "DEG_C",
+    "DEG_F",
+    "K"
+   ],
+   "broader": [
+    "qudtqk:Temperature"
+   ]
+  },
+  "brick:Wind_Direction": {
+   "label": "Wind Direction",
+   "applicable_units": [
+    "ARCMIN",
+    "ARCSEC",
+    "DEG",
+    "GON",
+    "GRAD",
+    "MIL",
+    "MicroRAD",
+    "MilliARCSEC",
+    "MilliRAD",
+    "RAD",
+    "REV"
+   ],
+   "broader": [
+    "brick:Direction"
+   ]
+  }
+ }
+}

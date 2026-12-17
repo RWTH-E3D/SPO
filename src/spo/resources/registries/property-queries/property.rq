@@ -1,0 +1,103 @@
+# property@1 — one property of one subject, three-valued (decision note
+# 20261012 §16, §16.7). Parameters, bound by leading BINDs:
+#   ?subject  the element, space or other node owning the property
+#   ?kind     a concept of spov:PropertyKindScheme
+#   ?ga ?gd   the asserted and the derived named graph
+# Returns one row: ?value ?unit ?text ?source ?graph ?count ?status ?reason
+# (?count = the number of distinct current values in the winning graph;
+# ?unitless lists numbers stored without a unit, which are never usable).
+#   status "true"            exactly one distinct current value
+#   status "undeterminable"  no usable value (open world: absent is not
+#                            nonexistent), or several distinct values in the
+#                            winning graph (layers, conflicts, undated or
+#                            tied history), all of them listed in ?reason
+# Rules: a usable state has a numeric value with a unit, or a text label;
+# a state is current unless a sibling usable state is strictly later
+# (prov:generatedAtTime; undated states are never ordered); the asserted
+# graph wins when it holds a usable state of the kind, else the derived.
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX ssn: <http://www.w3.org/ns/ssn/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT
+  (SAMPLE(?v) AS ?value)
+  (SAMPLE(?u) AS ?unit)
+  (SAMPLE(?t) AS ?text)
+  (SAMPLE(?src) AS ?source)
+  (SAMPLE(?gname) AS ?graph)
+  (IF(MAX(?found) = 0, 0, COUNT(DISTINCT ?key)) AS ?count)
+  (GROUP_CONCAT(DISTINCT ?bare; separator="; ") AS ?unitless)
+  (IF(MAX(?found) = 1 && COUNT(DISTINCT ?key) = 1, "true", "undeterminable")
+      AS ?status)
+  (IF(MAX(?found) = 0,
+      CONCAT(SAMPLE(?who), " has no ", SAMPLE(?kname), " value in the graph",
+             IF(GROUP_CONCAT(DISTINCT ?bare; separator="; ") = "", "",
+                CONCAT(" (numbers without a unit are not usable: ",
+                       GROUP_CONCAT(DISTINCT ?bare; separator="; "), ")"))),
+      IF(COUNT(DISTINCT ?key) = 1, "",
+         CONCAT(SAMPLE(?who), " has ", STR(COUNT(DISTINCT ?key)), " different ",
+                SAMPLE(?kname), " values in the ", SAMPLE(?gname), " graph: ",
+                GROUP_CONCAT(DISTINCT ?item; separator="; ")))) AS ?reason)
+WHERE {
+  BIND(EXISTS {
+    GRAPH ?ga {
+      ?subject ssn:hasProperty ?pa .
+      ?pa spo:hasPropertyKind ?kind ; spo:hasPropertyState ?sa .
+      { ?sa qudt:quantityValue ?qa . ?qa qudt:numericValue ?va ; qudt:hasUnit ?ua }
+      UNION { ?sa rdfs:label ?la } } } AS ?hasAsserted)
+  BIND(IF(?hasAsserted, ?ga, ?gd) AS ?g)
+  BIND(REPLACE(STR(?kind), "^.*#", "") AS ?kname)
+  OPTIONAL { GRAPH ?gi { ?subject dcterms:identifier ?sid } }
+  BIND(COALESCE(STR(?sid), STR(?subject)) AS ?who)
+  OPTIONAL {
+    GRAPH ?g {
+      ?subject ssn:hasProperty ?p .
+      ?p spo:hasPropertyKind ?kind ; spo:hasPropertyState ?s .
+      { ?s qudt:quantityValue ?q . ?q qudt:numericValue ?v ; qudt:hasUnit ?u }
+      UNION { ?s rdfs:label ?t }
+      OPTIONAL { ?s prov:generatedAtTime ?time }
+      OPTIONAL { ?s prov:wasDerivedFrom ?src }
+      OPTIONAL { ?p rdfs:label ?plabel }
+      FILTER NOT EXISTS {
+        ?p spo:hasPropertyState ?s2 .
+        { ?s2 qudt:quantityValue ?q2 . ?q2 qudt:numericValue ?v2 ; qudt:hasUnit ?u2 }
+        UNION { ?s2 rdfs:label ?t2 }
+        ?s2 prov:generatedAtTime ?time2 .
+        FILTER(BOUND(?time) && ?time2 > ?time) }
+    }
+    # numbers compare by value (0.30 = 0.3) without rounding: decimals and
+    # integers keep their exact digits, trailing fractional zeros and a
+    # bare point dropped; only an xsd:double/float goes through its own form
+    BIND(IF(DATATYPE(?v) IN (xsd:decimal, xsd:integer), STR(xsd:decimal(?v)),
+            STR(xsd:double(?v))) AS ?num)
+    BIND(REPLACE(REPLACE(?num, "^(-?[0-9]+[.][0-9]*?)0+$", "$1"), "[.]$", "")
+         AS ?numkey)
+    BIND(IF(BOUND(?v), CONCAT("n|", ?numkey, "|", STR(?u)),
+            CONCAT("t|", STR(?t))) AS ?key0)
+    BIND(CONCAT(IF(BOUND(?v), CONCAT(STR(?v), " ", REPLACE(STR(?u), "^.*/", "")),
+                   CONCAT("'", STR(?t), "'")),
+                " (", COALESCE(STR(?plabel), "unlabelled property"), ")") AS ?item0)
+  }
+  # numbers stored without a unit, in either graph: never usable (units are
+  # checked, LA28), but reported so the caller learns why a value is missing
+  OPTIONAL {
+    GRAPH ?gb {
+      ?subject ssn:hasProperty ?pb .
+      ?pb spo:hasPropertyKind ?kind ; spo:hasPropertyState ?sb .
+      ?sb qudt:quantityValue ?qb . ?qb qudt:numericValue ?vb .
+      FILTER NOT EXISTS { ?qb qudt:hasUnit ?ub } } }
+  # only the two graphs; a triple in both is reported once, as asserted
+  BIND(IF(BOUND(?vb) && (?gb = ?ga || (?gb = ?gd && NOT EXISTS {
+            GRAPH ?ga { ?qb qudt:numericValue ?vb } })),
+          CONCAT(STR(?vb), " in the ", IF(?gb = ?ga, "asserted", "derived"),
+                 " graph"), "") AS ?bare)
+  # defaults for the no-value row: rdflib's DISTINCT aggregates refuse an
+  # unbound variable, and ?found tells that row apart
+  BIND(IF(BOUND(?item0), 1, 0) AS ?found)
+  BIND(IF(?g = ?ga, "asserted", "derived") AS ?gname)
+  BIND(COALESCE(?key0, "") AS ?key)
+  BIND(COALESCE(?item0, "") AS ?item)
+}

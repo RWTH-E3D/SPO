@@ -1,0 +1,53 @@
+{
+  "$comment": "Binding role registry (design note §6.8, decisions of 24 Sep 2026). A role says where an input series must come from RELATIVE TO THE TASK TARGET. It is data, not code: binding_resolver only runs the queries below. Every query is SPARQL over the merged asserted + derived graph; ?target and ?oc are pre-bound by the resolver. Whether a series QUALIFIES is decided by its feature of interest (sosa:hasFeatureOfInterest); the placement only RANKS qualifying series, strongest evidence first (the feature of interest decides, placement ranks). A series matching no rank still qualifies at the lowest level, 'feature_only' — typically a virtual sensor, which has no placement at all. 1.1 (12 Oct 2026): ranks follow the collection's own deployment (spo:madeInDeployment), not every placement of its device.",
+  "version": "1.1",
+  "prefixes": {
+    "bot": "https://w3id.org/bot#",
+    "sosa": "http://www.w3.org/ns/sosa/",
+    "ssn": "http://www.w3.org/ns/ssn/",
+    "spo": "https://w3id.org/spo#"
+  },
+  "targets": {
+    "$comment": "Which untyped elements are UNDETERMINABLE candidates for a target element type: an element of one of these BEO classes that carries no spo:hasElementType at all (e.g. a wall with no evidence for external or internal, #20 B9). It might be the target; the graph cannot say.",
+    "ExternalWall": ["https://pi.pauwel.be/voc/buildingelement#Wall"],
+    "InternalWall": ["https://pi.pauwel.be/voc/buildingelement#Wall"],
+    "FloorSlab": ["https://pi.pauwel.be/voc/buildingelement#Slab"],
+    "Roof": ["https://pi.pauwel.be/voc/buildingelement#Slab"],
+    "Window": [],
+    "Door": []
+  },
+  "roles": {
+    "interior_side": {
+      "definition": "The series describes a room on the inside of the target element: its feature of interest is a bot:Space that shares a bot:Interface with the target.",
+      "premise": {
+        "ask": "ASK { ?if a bot:Interface ; bot:interfaceOf ?target , ?s . ?s a bot:Space }",
+        "if_false": "the target shares no bot:Interface with any space, so which side is inside cannot be told (space boundaries or a room register are missing)"
+      },
+      "qualifies": "SELECT DISTINCT ?oc WHERE { ?if a bot:Interface ; bot:interfaceOf ?target , ?s . ?s a bot:Space . ?oc a sosa:ObservationCollection ; sosa:hasFeatureOfInterest ?s }",
+      "ranks": [
+        {"method": "same_interface",
+         "ask": "ASK { ?oc spo:madeInDeployment ?plc . ?plc spo:atInterface ?if . ?if bot:interfaceOf ?target , ?s . ?s a bot:Space . ?oc sosa:hasFeatureOfInterest ?s }"},
+        {"method": "on_target",
+         "ask": "ASK { ?oc spo:madeInDeployment ?plc . ?plc spo:onElement ?target }"},
+        {"method": "in_space",
+         "ask": "ASK { ?oc sosa:hasFeatureOfInterest ?s ; spo:madeInDeployment ?plc . ?plc spo:inZone ?s }"}
+      ]
+    },
+    "exterior_side_or_site": {
+      "definition": "The series describes the outdoors of the target element's building: its feature of interest is a bot:Site.",
+      "premise": {
+        "ask": "ASK { ?site a bot:Site }",
+        "if_false": "the graph has no bot:Site, so nothing can be outdoors (no IfcSite and no element with an outdoor side to synthesise one)"
+      },
+      "qualifies": "SELECT DISTINCT ?oc WHERE { ?site a bot:Site . ?oc a sosa:ObservationCollection ; sosa:hasFeatureOfInterest ?site }",
+      "ranks": [
+        {"method": "exterior_interface",
+         "ask": "ASK { ?oc spo:madeInDeployment ?plc . ?plc spo:atInterface ?if . ?if bot:interfaceOf ?target , ?site . ?site a bot:Site }"},
+        {"method": "on_target",
+         "ask": "ASK { ?oc spo:madeInDeployment ?plc . ?plc spo:onElement ?target }"},
+        {"method": "in_site",
+         "ask": "ASK { ?oc sosa:hasFeatureOfInterest ?site ; spo:madeInDeployment ?plc . ?plc spo:inZone ?site }"}
+      ]
+    }
+  }
+}

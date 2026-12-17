@@ -1,0 +1,17 @@
+# adjacent_rooms@4 — read materialized bot:adjacentZone edges.
+# ?room is bound by a BIND at the start of WHERE.
+# A room without an IFC space boundary cannot have a decided empty list.
+PREFIX bot: <https://w3id.org/bot#>
+SELECT ?value ?status ?reason WHERE {
+  BIND(EXISTS {
+         ?room a bot:Space .
+         ?if a bot:Interface ; bot:interfaceOf ?room .
+       } AS ?complete)
+  BIND(IF(?complete, "true", "undeterminable") AS ?status)
+  BIND(IF(?complete, "",
+          "the room has no space boundaries, so its neighbours are unknown") AS ?reason)
+  OPTIONAL {
+    FILTER(?complete)
+    ?room bot:adjacentZone ?value .
+  }
+}

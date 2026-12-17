@@ -1,0 +1,116 @@
+{
+  "version": "1.2",
+  "profiles": [
+    {
+      "id": "ashrae55-occupied",
+      "version": "1",
+      "zone_type": "spov:OccupancyZone",
+      "source": {
+        "document": "ANSI/ASHRAE Standard 55-2023",
+        "clause": "§3 occupied zone",
+        "note": "vertical bound only; value from a secondary quotation, primary text not read (18 Oct 2026)"
+      },
+      "layers": [
+        {
+          "name": "occupied",
+          "from": 0.0,
+          "to": 1.8,
+          "unit": "unit:M"
+        }
+      ]
+    },
+    {
+      "id": "en16798-3-occupied",
+      "version": "2017",
+      "zone_type": "spov:OccupancyZone",
+      "source": {
+        "document": "DIN EN 16798-3:2017-11",
+        "clause": "§7.2 Aufenthaltsbereich, Tabelle 5 (Standardwert)",
+        "note": "primary text read (19 Oct 2026); the standard's default values; the zone depends on room geometry and use and is to be fixed case by case (§7.2); setbacks C, E, F applied (#28), D and G recorded only (19 Oct 2026)"
+      },
+      "vertical_range": {
+        "lower": [
+          0.0,
+          0.2
+        ],
+        "upper": [
+          1.3,
+          2.0
+        ]
+      },
+      "layers": [
+        {
+          "name": "occupied",
+          "from": 0.05,
+          "to": 1.8,
+          "unit": "unit:M"
+        }
+      ],
+      "horizontal": [
+        {
+          "code": "C",
+          "from_surface": "external windows and doors",
+          "range": [
+            0.5,
+            1.5
+          ],
+          "default": 1.0,
+          "unit": "unit:M",
+          "applies_to": {
+            "types": [
+              "spov:Window",
+              "spov:Door"
+            ],
+            "on_wall": "spov:ExternalWall"
+          }
+        },
+        {
+          "code": "D",
+          "from_surface": "heating and/or cooling appliances",
+          "range": [
+            0.5,
+            1.5
+          ],
+          "default": 1.0,
+          "unit": "unit:M",
+          "note": "recorded only: IFC rarely models heating/cooling appliances; if needed, the source is the IFC (19 Oct 2026)"
+        },
+        {
+          "code": "E",
+          "from_surface": "external walls",
+          "range": [
+            0.15,
+            0.75
+          ],
+          "default": 0.5,
+          "unit": "unit:M",
+          "applies_to": {
+            "types": [
+              "spov:ExternalWall"
+            ]
+          }
+        },
+        {
+          "code": "F",
+          "from_surface": "internal walls",
+          "range": [
+            0.15,
+            0.75
+          ],
+          "default": 0.5,
+          "unit": "unit:M",
+          "applies_to": {
+            "types": [
+              "spov:InternalWall"
+            ]
+          }
+        },
+        {
+          "code": "G",
+          "from_surface": "doors, passage areas",
+          "note": "by special agreement; passage areas and often-used doors are not part of the occupied zone unless agreed"
+        }
+      ]
+    }
+  ]
+}

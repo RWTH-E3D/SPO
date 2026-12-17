@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">AlongWallToCorner and AlongWallToEdge on a host wall</title>
+  <desc id="desc">A schematic 3D room corner shows the host wall H with a sensor, adjacent wall W1 at an interior angle of 110 degrees to H and W2 at 90 degrees. Two AlongWallToCorner dimensions run from the sensor's projection to the corner lines H with W1 and H with W2. One AlongWallToEdge path runs along H to the H-with-W1 corner and then along W1 to the nearer edge of a window, drawn as one bent path. A plan view shows the same layout from above with every dimension line parallel to its own wall, the two interior angles, and the wall-local axes u and n of H.</desc>
+  <!--
+    Type scale (one size per level):
+      24 bold  figure title          17 bold  view titles
+      15 bold  wall names (H, W1, W2) 14 bold  distance labels (green / orange)
+      14       element labels         13       annotations (angles, projections)
+  -->
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#2e6b4f"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#9a5a22"/>
+    </marker>
+    <marker id="arrow-orange-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#9a5a22"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#1f4e79"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1d2b33">
+    <text x="60" y="44" font-size="24" font-weight="bold">Along-wall distances from one sensor</text>
+
+    <g id="view-3d">
+      <text x="60" y="100" font-size="17" font-weight="bold" fill="#26343d">3D view (schematic, angles not to scale)</text>
+      <!-- Floor, then the three room-side wall faces. -->
+      <path d="M 230 310 L 670 310 L 790 460 L 110 460 Z" fill="#f7f9fa" stroke="#cfd8dc" stroke-width="1.5"/>
+      <path d="M 230 310 L 110 460 L 110 263 L 230 113 Z" fill="#e4ebef" stroke="#455a64" stroke-width="2"/>
+      <path d="M 670 310 L 790 460 L 790 263 L 670 113 Z" fill="#e9eef1" stroke="#455a64" stroke-width="2"/>
+      <path d="M 230 310 L 670 310 L 670 113 L 230 113 Z" fill="#eef2f4" stroke="#455a64" stroke-width="2"/>
+      <!-- Corner lines H∩W1 and H∩W2. -->
+      <path d="M 230 310 V 113 M 670 310 V 113" stroke="#26343d" stroke-width="5" fill="none"/>
+      <text x="450" y="142" font-size="15" font-weight="bold" fill="#26343d" text-anchor="middle">H · host wall</text>
+      <text x="196" y="190" font-size="15" font-weight="bold" fill="#26343d">W1</text>
+      <text x="716" y="246" font-size="15" font-weight="bold" fill="#26343d">W2</text>
+
+      <!-- Window on W1, spanning 1.0–2.2 m along the wall. -->
+      <path d="M 188.6 296.1 L 188.6 208.5 L 139.0 270.6 L 139.0 358.1 Z" fill="#cfe7f0" stroke="#2c6e8a" stroke-width="2.5"/>
+      <text x="40" y="345" font-size="14" fill="#26343d">window</text>
+      <text x="40" y="363" font-size="14" fill="#26343d">on W1</text>
+      <path d="M 100 354 L 141 354" stroke="#2c6e8a" stroke-width="1.5" fill="none"/>
+
+      <!-- Sensor and its horizontal projection onto the floor level. -->
+      <circle cx="391.3" cy="193.3" r="10" fill="#a63a2b" stroke="#ffffff" stroke-width="2.5"/>
+      <text x="407" y="188" font-size="14" font-weight="bold" fill="#a63a2b">sensor</text>
+      <path d="M 391.3 203.3 V 310" stroke="#a63a2b" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+      <circle cx="391.3" cy="310" r="4.5" fill="#a63a2b"/>
+      <text x="404" y="343" font-size="13" fill="#4a5a63">sensor projection</text>
+
+      <!-- AlongWallToCorner, one value to each adjacent wall, in the plane of H. -->
+      <g fill="none" stroke="#2e6b4f" stroke-width="2">
+        <path d="M 230 310 V 358 M 391.3 310 V 358 M 670 310 V 358"/>
+        <path d="M 230 352 H 391.3" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+        <path d="M 391.3 352 H 670" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+      </g>
+      <text x="334" y="374" font-size="14" font-weight="bold" fill="#235b3b" text-anchor="middle">AlongWallToCorner (to W1)</text>
+      <text x="531" y="392" font-size="14" font-weight="bold" fill="#235b3b" text-anchor="middle">AlongWallToCorner (to W2)</text>
+
+      <!-- AlongWallToEdge: along H to H∩W1, then along W1 to the window's nearer edge. -->
+      <g fill="none" stroke="#9a5a22" stroke-width="2.5">
+        <!-- Both legs lie in their wall's own plane, 16 px below its bottom edge, so they meet on the H∩W1 corner line. -->
+        <path d="M 391.3 326 H 230 L 188.6 377.75" marker-end="url(#arrow-orange)"/>
+      </g>
+      <!-- Extension line of the window's nearer edge, straight down in the plane of W1. -->
+      <path d="M 188.6 296.1 V 388" stroke="#2c6e8a" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+      <circle cx="391.3" cy="326" r="4" fill="#9a5a22"/>
+      <text x="314" y="321" font-size="14" font-weight="bold" fill="#7a4419" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">a</text>
+      <text x="197" y="346" font-size="14" font-weight="bold" fill="#7a4419" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">b</text>
+      <text x="300" y="424" font-size="14" font-weight="bold" fill="#7a4419">AlongWallToEdge = a + b</text>
+    </g>
+
+    <g id="view-plan">
+      <rect x="820" y="80" width="350" height="460" rx="8" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
+      <text x="838" y="108" font-size="17" font-weight="bold" fill="#26343d">Plan view (from above)</text>
+      <path d="M 838 120 H 1152" stroke="#d5dde1" stroke-width="1.5"/>
+      <text x="838" y="146" font-size="14" font-weight="bold" fill="#235b3b">green: AlongWallToCorner</text>
+      <text x="838" y="166" font-size="14" font-weight="bold" fill="#7a4419">orange: AlongWallToEdge = a + b</text>
+
+      <!-- Room side is below H in this view. -->
+      <path d="M 880 300 L 1120 300 L 1120 440 L 840.3 409 Z" fill="#f7f9fa" stroke="none"/>
+      <path d="M 880 300 H 1120 M 880 300 L 840.3 409 M 1120 300 V 440" stroke="#607d8b" stroke-width="6" fill="none" stroke-linecap="square"/>
+      <!-- Window span on W1. -->
+      <path d="M 866.3 337.6 L 849.9 382.7" stroke="#2c6e8a" stroke-width="8" fill="none"/>
+      <text x="864" y="285" font-size="14" fill="#26343d">A</text>
+      <text x="1128" y="290" font-size="14" fill="#26343d">B</text>
+      <text x="1064" y="322" font-size="15" font-weight="bold" fill="#26343d">H</text>
+      <text x="826" y="432" font-size="15" font-weight="bold" fill="#26343d">W1</text>
+      <text x="1130" y="420" font-size="15" font-weight="bold" fill="#26343d">W2</text>
+
+      <!-- The sensor's projection splits H into the two AlongWallToCorner lengths. -->
+      <circle cx="968" cy="300" r="5" fill="#a63a2b"/>
+      <text x="938" y="322" font-size="13" fill="#4a5a63">sensor projection</text>
+      <g stroke="#2e6b4f" stroke-width="1.5" fill="none">
+        <path d="M 880 300 V 270 M 968 300 V 270 M 1120 300 V 270"/>
+        <path d="M 880 278 H 968" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+        <path d="M 968 278 H 1120" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+      </g>
+      <text x="924" y="272" font-size="14" font-weight="bold" fill="#235b3b" text-anchor="middle">to W1</text>
+      <text x="1044" y="272" font-size="14" font-weight="bold" fill="#235b3b" text-anchor="middle">to W2</text>
+
+      <!-- Interior angles between H and each adjacent wall, measured inside the room. -->
+      <path d="M 908 300 A 28 28 0 0 1 870.4 326.3" fill="none" stroke="#8b9ca4" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="900" y="348" font-size="13" fill="#4a5a63">∠(H, W1) = 110°</text>
+      <path d="M 1106 300 V 314 H 1120" fill="none" stroke="#8b9ca4" stroke-width="1.5"/>
+      <text x="1112" y="372" font-size="13" fill="#4a5a63" text-anchor="end">∠(H, W2) = 90°</text>
+
+      <!-- AlongWallToEdge = a + b as two dimension lines, each parallel to its own wall, outside the room. -->
+      <g fill="none" stroke="#9a5a22" stroke-width="1.5">
+        <path d="M 880 300 V 240 M 968 300 V 240"/>
+        <path d="M 880 246 H 968" marker-start="url(#arrow-orange-small)" marker-end="url(#arrow-orange-small)"/>
+        <path d="M 880 300 L 853.2 290.2 M 866.3 337.6 L 839.5 327.8"/>
+        <path d="M 859.3 292.5 L 845.6 330.1" marker-start="url(#arrow-orange-small)" marker-end="url(#arrow-orange-small)"/>
+      </g>
+      <text x="924" y="240" font-size="14" font-weight="bold" fill="#7a4419" text-anchor="middle">a</text>
+      <text x="840" y="316" font-size="14" font-weight="bold" fill="#7a4419" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3">b</text>
+      <text x="884" y="372" font-size="14" fill="#26343d">window</text>
+      <path d="M 884 368 L 861 362" stroke="#2c6e8a" stroke-width="1.5" fill="none"/>
+      <text x="985" y="400" font-size="13" fill="#4a5a63">room side</text>
+
+      <!-- Wall-local axes of H: u along H from A; n the left-hand normal of u (out of the room here). -->
+      <path d="M 870 512 H 930" stroke="#1f4e79" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+      <path d="M 870 512 V 468" stroke="#1f4e79" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+      <text x="936" y="517" font-size="14" font-weight="bold" fill="#1f4e79">u</text>
+      <text x="877" y="474" font-size="14" font-weight="bold" fill="#1f4e79">n</text>
+      <text x="960" y="517" font-size="13" fill="#4a5a63">wall-local axes of H</text>
+    </g>
+  </g>
+</svg>

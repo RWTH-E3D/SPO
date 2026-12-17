@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SPO user relations registry 1.0",
+  "description": "Relations a user defines with spo.define (#27), loaded with spo.load(..., relations=) next to the built-in registry (data/raw/spatial-relations.json), which is never modified. Entries and declarations take the built-in registry's shape (schemas/spatial-relations-2.0.json) and are validated against it after merging.",
+  "type": "object",
+  "required": [
+    "version",
+    "relations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "source",
+          "declare",
+          "pattern"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "source": {
+            "const": "user"
+          }
+        }
+      }
+    },
+    "declarations": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,662 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kg.e3d.rwth-aachen.de/schema/sensor-placement-3.5.json",
+  "title": "SPO sensor placement facts",
+  "description": "3.5 (16 Dec 2026) supports virtual Occupant reports with a null brick_iri and a separate observes key on each collection. Previous version 3.4 (21 Oct 2026): units come from the Brick -> QUDT chain (spo.vocabulary.allowed_units). `unit` is the QUDT unit the readings are stored in — the provider's unit, or the QUDT unit an alias stands for — for registered and unregistered classes alike; `unit_verdict` is applicable / alias / unchecked. Previously: 3.3 (12 Oct 2026): deployments and observation collections are one-to-one (decision note 20261012, §11–12). NEW `virtual_deployments`: a virtual sensor's validity periods (no position). NEW `collections`: one entry per (deployment × channel), carrying the feature of interest, which therefore MOVES OFF `channels`. A channel is now the series identity only — one per (sensor_id, sensor_type), shared by every deployment of that sensor, so a series key appears once. Earlier history: Output contract of spo.ingest.ingest_sensors and second input of spo.graph.build_abox. BREAKING CHANGE FROM 2.0 (20 Aug 2026), confined to `meta.frames`: `axis_convention` is REMOVED and replaced by `true_north_rotation_deg`, and `anchor_source` is added. The free-text convention string restated what IFC already fixes (right-handed, z-up, metres) and, in its own documented example, asserted an orientation ('x-north') that no file has to honour — FZK-Haus's model axes are 50 degrees off true north. Orientation is now a number with a defined sign: clockwise degrees from the frame's +Y axis to true north, in [0, 360), read from IfcGeometricRepresentationContext.TrueNorth. `anchor_source` records WHERE the anchor came from, so 'was this ever verified' is answerable after the fact rather than by asking whoever typed the command. BREAKING CHANGE FROM 1.0: a placement is now one installation of one DEVICE, and what the device measures moved into a separate `channels` array — in 1.0 a three-channel device produced three placements carrying the same coordinates, which made 'which position was used in March' answerable only by accident and put a storage path (`timeseries_ref`) where an identity belonged. Readings now join on (sensor_id, observes) and are attributed to a placement by falling inside [valid_from, valid_to]. DISCIPLINE unchanged: this file carries only what was ASSERTED. Derived facts (spo:inZone, spo:atInterface, height above floor, distance to the nearest opening) are produced by spo.enrich into the derived graph; the same predicate in two graphs is what distinguishes 'the user said' from 'we worked it out'. 3.1 (24 Sep 2026): each channel states whether its device is a physical or a virtual sensor, and the feature of interest its series describes; a virtual sensor's channels have no placement. 3.2 (25 Sep 2026, additive): `source.origin` also allows `json` (the JSON installation record 2.0 read by spo.ingest.placements_json); each channel may carry `source_path` (absolute path of the measurement export this channel's column lives in), `timestamp_column` (which column of that export holds the timestamps; null = the single datetime column) and `accuracy` (ssn-system:Accuracy as value + QUDT unit IRI). A virtual sensor still has channels only. Every 3.1 document is a valid 3.2 document except for its schema_version.",
+  "type": "object",
+  "required": [
+    "meta",
+    "placements",
+    "channels",
+    "virtual_deployments",
+    "collections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "ingest_version",
+        "run_id",
+        "dataset",
+        "frames"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "const": "sensor-placement-3.5"
+        },
+        "ingest_version": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "upstream_run_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "run_id of the parse_ifc run that produced the inventory, when the IFC adapter was used"
+        },
+        "dataset": {
+          "type": "string"
+        },
+        "ingested_at": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "description": "the inbound adapters that contributed, in order",
+          "items": {
+            "type": "object",
+            "required": [
+              "origin",
+              "ref",
+              "placements",
+              "channels"
+            ],
+            "properties": {
+              "origin": {
+                "enum": [
+                  "ifc",
+                  "workbook",
+                  "json"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              },
+              "placements": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "channels": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "description": "things the ingest could not resolve but refused to guess or silently drop. A gap never fails the run; it is the run's own account of what is missing.",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "subject",
+              "detail"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "fix": {
+                "type": "string",
+                "description": "how the gap can be closed, where the ingest knows (3.4); shown by Building.gaps()"
+              }
+            }
+          }
+        },
+        "frames": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Reference frames, referenced by id from each placement. Kept here rather than repeated per record so the CRS/units provenance lives in exactly one place.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "true_north_rotation_deg",
+              "length_unit",
+              "anchor_wkt",
+              "anchor_status",
+              "anchor_source"
+            ],
+            "properties": {
+              "true_north_rotation_deg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "exclusiveMaximum": 360,
+                "description": "Clockwise degrees from the frame's +Y axis to true north, read from IfcGeometricRepresentationContext.TrueNorth (absent TrueNorth means +Y IS north, so 0). Null when no IFC stood behind the run: nothing else can state it, and a frame that cannot say which way it faces must be able to say so rather than default to 0."
+              },
+              "length_unit": {
+                "type": "string"
+              },
+              "anchor_wkt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "anchor_status": {
+                "enum": [
+                  "georeferenced",
+                  "placeholder",
+                  "unset"
+                ],
+                "description": "'georeferenced' = read from the model; 'placeholder' = supplied by a human on the command line; 'unset' = no anchor known. Never guess one"
+              },
+              "anchor_source": {
+                "enum": [
+                  "ifc-map-conversion",
+                  "ifc-site-ref-lat-long",
+                  "user-supplied",
+                  null
+                ],
+                "description": "Which of the priority steps produced the anchor. Answers CQ-G3 ('was this anchor ever verified') without asking whoever ran the command."
+              }
+            }
+          }
+        }
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "placement_id",
+          "sensor_id",
+          "position",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "placement_id": {
+            "type": "string",
+            "description": "unique in this file; local id, the IRI is minted by naming_convention. Generated as plc_{sensor_id}_{YYYYMMDD} when the provider left it empty."
+          },
+          "placement_id_generated": {
+            "type": "boolean",
+            "description": "always true since the workbook stopped asking for it — kept so a graph built from an older file still reads correctly"
+          },
+          "placement_id_disambiguated": {
+            "type": "boolean",
+            "description": "true when a same-day reinstallation of one device forced an ordinal onto the generated id (assumption N6). The ordinal follows sheet-row order, so it is stable only while the rows are not reordered — which is why the fact is recorded rather than left implicit."
+          },
+          "sensor_id": {
+            "type": "string",
+            "description": "the DEVICE. One device may have several placements over time — that is why a row is a placement, not a sensor."
+          },
+          "device_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "installed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": "object",
+            "required": [
+              "kind",
+              "asserted"
+            ],
+            "additionalProperties": false,
+            "description": "Position groups are NOT alternatives — a provider may assert several, and the redundancy is a consistency check rather than a contradiction. `kind` is DERIVED as the most precise group present, and is what the sufficiency check reasons over.",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "point",
+                  "zone",
+                  "none"
+                ],
+                "description": "derived, never filled in by hand: point > zone > none"
+              },
+              "asserted": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "point",
+                    "zone"
+                  ]
+                },
+                "description": "every group the provider actually filled in, most precise first. More than one entry means spo.enrich must cross-check the coarser assertions against what it derives from the finest."
+              },
+              "point": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "coordinates",
+                  "frame"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "coordinates": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "frame": {
+                    "type": "string"
+                  }
+                }
+              },
+              "zone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "GlobalId of the bot:Zone the device is ASSERTED to be in. When coordinates are also present this is the assertion to check the derived zone against, not the value to use."
+              },
+              "measurements": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reference",
+                    "origin",
+                    "direction",
+                    "distance"
+                  ],
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "GlobalId of the referenced IFC room or building element."
+                    },
+                    "edge": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      ],
+                      "description": "Two endpoints of the chosen face edge; null means distance off the face normal."
+                    },
+                    "face_normal": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "Outward unit normal of the picked face, retained as optional provenance."
+                    },
+                    "origin": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "Point on the edge or face in the IFC project frame, metres."
+                    },
+                    "direction": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "Unit vector into the face from an edge, or outward from the face."
+                    },
+                    "distance": {
+                      "type": "number",
+                      "description": "Signed distance in metres along direction; negative is allowed behind the face."
+                    }
+                  }
+                },
+                "description": "Site measurement plane constraints retained as provenance for a placed device; not emitted to RDF."
+              }
+            }
+          },
+          "host_element": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "GlobalId of the element the device is mounted on, IF asserted. Null when unknown — enrich derives it geometrically."
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "origin",
+              "ref"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "origin": {
+                "enum": [
+                  "ifc",
+                  "workbook",
+                  "json"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "description": "The series identity: one entry per (sensor, quantity), shared by every deployment of that sensor (3.3). What a series is about in a given deployment lives in `collections`. A channel may belong to a VIRTUAL sensor, deployed by `virtual_deployments`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "sensor_id",
+          "sensor_type",
+          "brick_iri",
+          "registered",
+          "source",
+          "sensor_kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sensor_id": {
+            "type": "string"
+          },
+          "sensor_type": {
+            "type": "string",
+            "description": "Brick sensor class or Occupant for virtual self-reports"
+          },
+          "brick_iri": {
+            "type": ["string", "null"]
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "whether spo.vocabulary knows this Brick class. False is legal: the workbook may name any class Brick defines, and an unregistered one is reported as a gap rather than dropped, because the provider's statement is true regardless of whether we can process it yet."
+          },
+          "sensor_kind": {
+            "enum": [
+              "Physical",
+              "Virtual"
+            ],
+            "description": "spov:SensorKindScheme token. Physical: the device has at least one placement. Virtual: it has none. The workbook's empty cell means Physical."
+          },
+          "observes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "internal observable token; null when registered = false (then no series is attached)"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "QUDT local name of the unit the readings are STORED in: the unit the provider gave, or the QUDT unit an alias stands for. Never a converted unit — values are not rescaled. Null only when the record names no Brick class spo knows."
+          },
+          "unit_iri": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the unit the provider says the export column is already in, as given"
+          },
+          "unit_verdict": {
+            "enum": [
+              "applicable",
+              "alias",
+              "unchecked",
+              null
+            ],
+            "description": "how source_unit relates to the units Brick and QUDT allow for this class (spo.vocabulary.allowed_units). `applicable`: one of them. `alias`: text standing for one of them (e.g. % for PERCENT_RH). `unchecked`: none are known for this class, so a real QUDT unit was accepted unchecked and a `unit-unchecked` gap recorded. A unit outside the allowed set, or not a QUDT unit, never reaches here — it fails the ingest, because values are not converted."
+          },
+          "source_sheet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_column": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the column heading in the measurement export. Null when the device has no recorded data — reported as a gap, never guessed."
+          },
+          "series_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the key this channel's readings live under in the store, `{sensor_id}/{observes}`. Derived, not supplied: an identity, not a storage path, so nothing downstream needs to know the export's layout."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "origin",
+              "ref"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "origin": {
+                "enum": [
+                  "ifc",
+                  "workbook",
+                  "json"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              }
+            }
+          },
+          "source_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "absolute path of the measurement export (CSV or XLSX) this channel's column lives in; null when the source is not a file the framework reads itself"
+          },
+          "timestamp_column": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the export column holding timestamps; null = the export has exactly one datetime column"
+          },
+          "accuracy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "value",
+              "unit_iri"
+            ],
+            "additionalProperties": false,
+            "description": "ssn-system:Accuracy of this channel, independent of operating conditions (assumption L-A5)",
+            "properties": {
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit_iri": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "virtual_deployments": {
+      "type": "array",
+      "description": "Validity periods of virtual sensors (3.3). A virtual deployment has no position: it says only when the sensor's series are about what `collections` names. Periods of one sensor do not overlap (half-open, wall-clock).",
+      "items": {
+        "type": "object",
+        "required": [
+          "deployment_id",
+          "sensor_id",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "deployment_id": {
+            "type": "string",
+            "description": "unique among placements and virtual deployments; minted as dep_{sensor_id}_{YYYYMMDD}, date-less when valid_from is absent, with an ordinal on a same-day clash"
+          },
+          "deployment_id_disambiguated": {
+            "type": "boolean"
+          },
+          "sensor_id": {
+            "type": "string"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "origin",
+              "ref"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "origin": {
+                "enum": [
+                  "ifc",
+                  "workbook",
+                  "json"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "collections": {
+      "type": "array",
+      "description": "One observation collection per (deployment × channel) (3.3). `deployment_id` names a placement or a virtual deployment; (sensor_id, sensor_type) names the channel whose series it draws from, within the deployment's validity.",
+      "items": {
+        "type": "object",
+        "required": [
+          "deployment_id",
+          "sensor_id",
+          "sensor_type",
+          "feature_of_interest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "deployment_id": {
+            "type": "string"
+          },
+          "sensor_id": {
+            "type": "string"
+          },
+          "sensor_type": {
+            "type": "string"
+          },
+          "observes": {"type": "string", "description": "Channel discriminator for Occupant."},
+          "feature_of_interest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "What the series is observed OF, as the provider stated it. Null when not stated (a physical room quantity then gets it from its zone in the enrich stage, rule L6).",
+            "required": [
+              "asserted",
+              "guid"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "asserted": {
+                "type": "string",
+                "description": "the workbook cell as written"
+              },
+              "guid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "GlobalId of the entity it resolved to; null for Self or when no inventory was available to resolve against (reported as a gap)"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

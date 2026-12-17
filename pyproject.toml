@@ -1,0 +1,136 @@
+[project]
+name = "spo-framework"
+version = "0.7.0"
+description = "SPO library: IFC + a JSON installation record -> a knowledge graph of sensor spatial context, queried from Python by algorithm developers"
+license-files = ["LICENSE", "LICENSES/*.txt", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+dependencies = [
+    "ifcopenshell>=0.8.5",
+    "rdflib>=7.0",
+    "pyshacl>=0.25",
+    "jsonschema>=4.20",
+    "sqlalchemy>=2.0.51",
+    "pandas>=2.3.3",
+    "psycopg2-binary>=2.9.12",
+    "openpyxl>=3.1.5",
+    "anywidget>=0.11.0",
+    "jupyterlab>=4.6.4",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.3.0",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
+    "playwright>=1.64.0",
+    "pyflakes>=3.4.0",
+    "pytest>=8.0",
+    "pytest-xdist>=3.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spo"]
+
+# Hatch otherwise puts every VCS-tracked file in the source distribution,
+# including historical data and test fixtures. Keep this selection
+# aligned with [tool.spo.release] below.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/.python-version", "/pyproject.toml", "/uv.lock",
+    "/src",
+    "/data/raw/AC20-FZK-Haus-Sensor-Outdoor.ifc",
+    "/data/examples/fzk-living-room-timeseries.csv",
+    "/data/examples/fzk-bedroom-timeseries.csv",
+    "/data/examples/fzk-installation-record.json",
+    "/data/examples/fzk-installation-record-measured.json",
+    "/data/examples/fzk-outdoor-timeseries.csv",
+    "/examples/notebooks/spo-tour.ipynb",
+    "/README.md", "/RELEASE_NOTES.md", "/CHANGELOG.md",
+    "/docs/images",
+    "/docs/pattern-query-cheatsheet.md",
+    "/docs/spo-concept-catalog.md", "/docs/observable-units.md",
+    "/LICENSE", "/LICENSES", "/THIRD_PARTY_NOTICES.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# parallel by file (pytest-xdist): one file's module fixtures stay on one
+# worker. `-n0` runs serially, e.g. for a single test or a debugger.
+addopts = "-n auto --dist loadfile"
+markers = [
+    "slow: over ~45 s serially (oracle sweeps, the example notebooks); skip with -m 'not slow'",
+]
+filterwarnings = [
+    "default",
+    "ignore:Dataset\\.default_context:DeprecationWarning:rdflib",
+    "ignore:Dataset\\.contexts:DeprecationWarning:rdflib",
+    "ignore:ConjunctiveGraph:DeprecationWarning:rdflib",
+    "ignore::ResourceWarning",
+]
+
+# Release list: the files a release copy of spo needs to install it, run the
+# tour and the A1 example notebook, and read the user documentation.
+# Entries are git pathspecs; a future publish job copies exactly
+# `git ls-files -- <every entry>` into the release repository.
+#
+# tests/test_release_copy.py builds such a copy and runs every notebook listed
+# here in it, with an empty cache (assumption X4 in docs/developer-guide.md).
+# The list was first derived by tracing every repository file the notebooks
+# opened (19 Oct 2026).
+[tool.spo.release]
+environment = [
+    "pyproject.toml",
+    "uv.lock",
+    ".python-version",
+]
+# the Python modules, viewer widget, vendored three.js, and
+# src/spo/resources/ (ontology, shapes, vocabulary, registries, JSON Schemas,
+# Brick 1.4.4 / QUDT 3.5.0 extracts, BEO)
+library = [
+    "src/",
+]
+# Curated FZK-Haus example. Historical run outputs and test fixtures stay in
+# the development checkout; they are not release inputs.
+example-data = [
+    "data/raw/AC20-FZK-Haus-Sensor-Outdoor.ifc",
+    "data/examples/fzk-living-room-timeseries.csv",
+    "data/examples/fzk-bedroom-timeseries.csv",
+    "data/examples/fzk-installation-record.json",
+    "data/examples/fzk-installation-record-measured.json",
+    "data/examples/fzk-outdoor-timeseries.csv",
+]
+examples = [
+    "examples/notebooks/spo-tour.ipynb",
+]
+docs = [
+    "README.md",
+    "RELEASE_NOTES.md",
+    "CHANGELOG.md",
+    "docs/images/",
+    "docs/pattern-query-cheatsheet.md",
+    "docs/spo-concept-catalog.md",
+    "docs/observable-units.md",
+]
+licences = [
+    "LICENSE",
+    "LICENSES/",
+    "THIRD_PARTY_NOTICES.md",
+]
+
+# Notes
+# - Environment management: uv (decided 19 Jul 2026).
+#   Setup:   uv sync                        (creates .venv + uv.lock, spo editable)
+#   Use:     import spo; spo.load(...)      (a library; there is no CLI)
+#   Test:    uv run pytest
+# - Package layout: src/spo/{api,relations,ingest,graph,enrich,tasks,
+#   provenance,storage,viewer}; see README "Repository layout".
+# - This folder is sciebo-synced: exclude ".venv" from sync (or set
+#   UV_PROJECT_ENVIRONMENT to a non-synced local path) to avoid syncing
+#   tens of MB of packages.
+# - Python pinned to 3.10 in .python-version (version the pipeline was
+#   validated with).

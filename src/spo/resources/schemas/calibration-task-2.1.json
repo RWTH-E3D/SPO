@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "calibration-task-2.1.json",
+  "title": "CalibrationTask declaration",
+  "description": "2.1 (21 Oct 2026): an input may list the `units` it accepts; a series in another unit cannot serve it (the sufficiency check says so). A 2.0 document is a valid 2.1 document. Declares what a calibration task needs, as a PATTERN of related inputs rather than a list of things that merely have to exist somewhere in the data (design note docs/design-note-a2-graph-binding-and-sufficiency.md §2.1, §6.8; 2.0 of 24 Sep 2026: the 1.0 requires_* fields are removed, not translated). The file has two sections:\n\n1. **Data requirements** (`target_entity`, `inputs`, `granularity`, `placement_validity`): what the algorithm needs and how the pieces relate — a property OF the target, a series about the target, or a series in a ROLE relative to it (e.g. the inside of the target wall). SPO checks every input along three dimensions — which entity carries it, where it comes from, when it is valid — and reports each as satisfied, missing, undeterminable or ambiguous, per candidate target.\n\n2. **Runtime parameters** (`params_schema`): settings the user provides when running the algorithm. The run's time window is NOT one of them: it is `time_window` at the top of the run-config.\n\nNaming convention for the file: <algorithm-id>-<target-quantity>.json. The filename (without .json) becomes the task_id.",
+  "type": "object",
+  "required": [
+    "label",
+    "target",
+    "mechanism",
+    "granularity",
+    "inputs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": {
+      "type": "string",
+      "description": "Free-text annotation for whoever reads the file. JSON has no comment syntax, so this is the standard place to leave one. Ignored by the loader — use `notes` for anything that should reach the framework."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable one-line label. Convention: '<algorithm-id> — <short description>', e.g. 'A1 — CO2 spatial transfer', 'A2 — ML external wall calibration'."
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the algorithm calibrates or predicts, e.g. 'CO2 concentration at a query location'."
+    },
+    "mechanism": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Physical coupling mechanism the algorithm models, free text. Examples: 'mass transfer + advection', 'conduction'. No controlled vocabulary yet — use concise physics terms."
+    },
+    "granularity": {
+      "type": "string",
+      "enum": [
+        "coordinate",
+        "zone"
+      ],
+      "description": "'coordinate' means the algorithm needs sensor positions as exact 3D coordinates; 'zone' means room-level membership is sufficient. A dataset can be sufficient for a zone-level task but insufficient for a coordinate-level one."
+    },
+    "target_entity": {
+      "type": "object",
+      "required": [
+        "name",
+        "concept"
+      ],
+      "additionalProperties": false,
+      "description": "The building element the algorithm is about, e.g. the external wall whose U-value it calibrates. Every element of this type becomes one candidate case; an element that might be of this type but has no type evidence is reported as undeterminable. Omit when the algorithm's target is not an entity in the graph (A1: a query coordinate given at run time).",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Name the inputs refer to with `of`, e.g. 'wall'."
+        },
+        "concept": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Building element type token from the SPO concept catalog (Building element types), e.g. 'ExternalWall'."
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What the algorithm receives, one entry per named input. `concept` decides the shape: an observable token (Observable properties table) is a time series, a property token (Fabric properties table) is a value.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "concept"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "The key the adapter reads the input under."
+          },
+          "concept": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Observable or property-kind token from the SPO concept catalog."
+          },
+          "of": {
+            "type": "string",
+            "description": "The target_entity name: a property carried BY the target, or a series whose feature of interest IS the target (e.g. the open state of a target window)."
+          },
+          "location_role": {
+            "type": "string",
+            "description": "Where a series comes from relative to the target: a role from src/spo/resources/registries/binding-roles.json (interior_side, exterior_side_or_site). The series' feature of interest decides whether it qualifies; its placement only ranks candidates."
+          },
+          "cardinality": {
+            "enum": [
+              "exactly_one",
+              "one_or_more"
+            ],
+            "default": "exactly_one",
+            "description": "exactly_one: several equally ranked, temporally eligible candidates are ambiguous. one_or_more: candidates covering the selected common time point are used."
+          },
+          "required": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: used when present, never blocks the task, for series and property inputs. Optional series do not narrow the required common period."
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "QUDT unit local names the algorithm accepts for this series input (e.g. [\"PPM\", \"PPB\"]). A series in any other unit is rejected with a reason; spo never converts. Omitted: any unit, and the report lists the units found. A unit outside what Brick / QUDT allow for the observable only warns."
+          }
+        }
+      }
+    },
+    "placement_validity": {
+      "enum": [
+        "whole_window",
+        "any_overlap"
+      ],
+      "description": "Time requirement, checked when the run-config gives a time_window: the common period of the case's series (installation dates ∩ data) must cover the whole window, or merely overlap it. Omit for no time requirement — the common period is still reported."
+    },
+    "view_schema": {
+      "type": "string",
+      "default": "",
+      "description": "Version tag of the materialised view schema this task produces, e.g. 'a1-co2-view-1.0'. Empty string if not yet defined."
+    },
+    "notes": {
+      "type": "string",
+      "default": "",
+      "description": "Free-text notes for human readers — design rationale, known limitations, references to the algorithm paper."
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Filename stem (without .py) of the algorithm script in algorithms_external/. Required when the task has an adapter; omit if the algorithm is not yet implemented."
+    },
+    "adapter": {
+      "type": "string",
+      "pattern": "^spo\\.algorithms\\.[a-z0-9_]+$",
+      "description": "Dotted Python module path of the adapter, e.g. 'spo.algorithms.a1_co2_adapter'. Optional for directory-based algorithms in algorithms_external/<module>/ — the framework auto-discovers adapter.py in the algorithm directory when this field is omitted. Required for single-file algorithms."
+    },
+    "output_observable": {
+      "type": "string",
+      "description": "Observable token for the algorithm's output quantity (must be a token from the SPO concept catalog). Required when module is set."
+    },
+    "output_unit": {
+      "type": "string",
+      "description": "Human-readable unit string for the output, e.g. 'ppm', 'W/(m2.K)'. Required when module is set."
+    },
+    "params_schema": {
+      "type": "object",
+      "description": "JSON Schema declaring runtime parameters the user can configure when running this algorithm (e.g. prediction coordinates, random seed, thresholds). These values are provided by the user in the run configuration, not extracted from building data. Omit when the algorithm takes no extra parameters."
+    }
+  },
+  "dependentRequired": {
+    "module": [
+      "output_observable",
+      "output_unit"
+    ],
+    "adapter": [
+      "module",
+      "output_observable",
+      "output_unit"
+    ],
+    "output_observable": [
+      "module",
+      "output_unit"
+    ],
+    "output_unit": [
+      "module",
+      "output_observable"
+    ]
+  }
+}

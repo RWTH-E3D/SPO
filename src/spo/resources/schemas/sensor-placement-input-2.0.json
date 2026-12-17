@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kg.e3d.rwth-aachen.de/schema/sensor-placement-input-2.0.json",
+  "title": "SPO installation record",
+  "description": "The one hand-edited input of the spo library (25 Sep 2026; replaces the sensor-placement workbook, input 1.x). Plain JSON, written by hand or exported from the viewer form. A PHYSICAL device is identified by the GlobalId of an IfcSensor/IfcFlowInstrument in the IFC: its position comes from the model and is never written here. A VIRTUAL sensor (a schedule, a BMS data point, a manual log) has no position and no IFC element; it must say what its series is about through feature_of_interest. Everything the framework can derive (room, host wall, distances, feature of interest of a physical room quantity) is deliberately absent. Units are checked against the stored unit of the quantity, never converted. Cross-field rules JSON Schema cannot express are listed in x-code-enforced-rules and checked by spo.ingest.placements_json.",
+  "type": "object",
+  "required": ["schema_version", "ifc_project", "devices"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "sensor-placement-input-2.0"},
+    "ifc_project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GlobalId of the IfcProject this record was written against. Must equal the dataset id of the IFC it is loaded with, so a record cannot silently be applied to another building."
+    },
+    "devices": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/device"}
+    },
+    "virtual_sensors": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/virtual_sensor"}
+    }
+  },
+  "$defs": {
+    "date_or_datetime": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})?)?$",
+      "description": "ISO date or date-time, wall-clock time unless an offset is written. A date alone is normalised: valid_from -> that day 00:00; valid_to -> the NEXT day 00:00, i.e. the written day is included and the interval is half-open."
+    },
+    "device": {
+      "type": "object",
+      "required": ["ifc_guid", "channels"],
+      "additionalProperties": false,
+      "properties": {
+        "ifc_guid": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GlobalId of the IfcSensor (or IfcFlowInstrument) in the IFC."
+        },
+        "sensor_id": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "The device's id in the graph and in the time-series store key. Default: the IfcSensor's Name when it is unique in the file, else its GlobalId."
+        },
+        "device_model": {"type": ["string", "null"]},
+        "installed_by": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]},
+        "installation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "valid_from": {"$ref": "#/$defs/date_or_datetime"},
+            "valid_to": {"$ref": "#/$defs/date_or_datetime"}
+          }
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/channel"}
+        }
+      }
+    },
+    "virtual_sensor": {
+      "type": "object",
+      "required": ["sensor_id", "channels"],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_id": {"type": "string", "minLength": 1},
+        "notes": {"type": ["string", "null"]},
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/virtual_channel"}
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "required": ["sensor_type", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Local name of a Brick 1.4.4 sensor class, e.g. CO2_Sensor."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "QUDT unit local name (or full IRI) the readings are ALREADY in. Must be the unit the framework stores this quantity in, or a registered alias; nothing is converted."
+        },
+        "accuracy": {
+          "type": ["object", "null"],
+          "required": ["value"],
+          "additionalProperties": false,
+          "description": "Stated accuracy (ssn-system:Accuracy), e.g. +/-50 ppm -> value 50.",
+          "properties": {
+            "value": {"type": "number", "exclusiveMinimum": 0},
+            "unit": {
+              "type": ["string", "null"],
+              "description": "QUDT unit of the accuracy value; null = same as `unit`. Use PERCENT for a relative accuracy."
+            }
+          }
+        },
+        "feature_of_interest": {
+          "type": ["string", "null"],
+          "description": "GlobalId of the room or building element the series is about. May be null for a physical sensor measuring its own room (derived by rule L6); required for element states such as a window's open/closed state."
+        },
+        "timeseries": {"$ref": "#/$defs/timeseries"},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "virtual_channel": {
+      "type": "object",
+      "required": ["sensor_type", "unit", "feature_of_interest"],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_type": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "feature_of_interest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GlobalId of the room or element the virtual series is about. Required: a virtual sensor has no position to derive it from."
+        },
+        "timeseries": {"$ref": "#/$defs/timeseries"},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "timeseries": {
+      "type": ["object", "null"],
+      "required": ["path", "column"],
+      "additionalProperties": false,
+      "description": "Where this channel's readings are. Null or absent = no recorded data (reported as a gap, never guessed).",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CSV or XLSX export, relative to this JSON file."
+        },
+        "sheet": {
+          "type": ["string", "null"],
+          "description": "Sheet name, XLSX only."
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact column heading, copied, not retyped."
+        },
+        "timestamp_column": {
+          "type": ["string", "null"],
+          "description": "Column holding the timestamps; null = the export has exactly one datetime column."
+        }
+      }
+    }
+  },
+  "x-code-enforced-rules": [
+    "ifc_project equals the IfcProject.GlobalId of the IFC loaded alongside",
+    "every ifc_guid names an IfcSensor or IfcFlowInstrument of that IFC (spo.ingest.ingest_sensors.SENSOR_IFC_CLASSES); no ifc_guid appears twice",
+    "sensor_id is unique across devices and virtual_sensors",
+    "sensor_type is a Brick sensor class of the committed extract; (sensor_id, sensor_type) is unique",
+    "unit is the stored unit of the quantity or a registered alias; any other QUDT unit is refused, an unknown one too",
+    "accuracy.unit, when given, is a QUDT unit of the committed extract",
+    "feature_of_interest is the GlobalId of a zone or building element of that IFC",
+    "a physical channel measuring an element state (no room default in spo-voc) states feature_of_interest",
+    "no two channels name the same (path, sheet, column)",
+    "valid_from < valid_to after normalisation"
+  ]
+}

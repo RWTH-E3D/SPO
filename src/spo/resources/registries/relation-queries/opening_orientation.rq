@@ -1,0 +1,22 @@
+# opening_orientation@3 — the stored azimuth of the opening's host-wall
+# outward normal, degrees clockwise from true north (spov:Orientation).
+#
+# Parameters (BINDs placed first in WHERE):  ?opening  a window or door
+# Reads only base facts (decision note 20261012 §14). Why a value is
+# missing is known only to the producer at build time (§14.5a).
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX spov: <https://w3id.org/spo/voc#>
+PREFIX ssn: <http://www.w3.org/ns/ssn/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+SELECT DISTINCT ?value ?status ?reason WHERE {
+  BIND(EXISTS { ?opening spo:hasElementType ?t . FILTER(?t = spov:Window || ?t = spov:Door) } AS ?kind)
+  OPTIONAL { FILTER(?kind)
+             ?opening ssn:hasProperty ?p .
+             ?p spo:hasPropertyKind spov:Orientation ;
+                spo:hasPropertyState/qudt:quantityValue/qudt:numericValue ?v }
+  BIND(IF(?kind && BOUND(?v), "true", "undeterminable") AS ?status)
+  BIND(IF(!?kind, "the subject is not a classified window or door",
+       IF(!BOUND(?v), "no stored orientation (host wall, its interfaces, room mesh or true north missing)", ""))
+       AS ?reason)
+  BIND(IF(?status = "true", ?v, ?undecided) AS ?value)
+}

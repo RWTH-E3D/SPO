@@ -1,0 +1,601 @@
+###########################################################################
+# SPO vocabularies (spov:) — SKOS concept schemes & OWL type classes
+# Updated 24 Aug 2026
+# Separate file, mirrors the n4bldg-vocab pattern.
+#
+# v0.3 (relativity decision): DirectionScheme reduced to vertical only.
+# v0.4: PropertyKindScheme added for A2 U-value calibration.
+# v0.5 (distance-model redesign): DirectionScheme and DistanceTypeScheme
+# REMOVED — their sole consumer spo:RelativePosition is gone (v0.5.0
+# ontology). ADDED PlacementDistanceTypeScheme with five SKOS concepts
+# (AlongWallToEdge, AlongWallToCorner, NormalDistance,
+# HorizontalEuclidean, HeightAboveFloor), used via
+# spo:hasDistanceType — same pattern as PropertyKindScheme.
+#
+# Namespace is a PLACEHOLDER — fix with venue decision.
+###########################################################################
+
+@prefix spo:     <https://w3id.org/spo#> .
+@prefix spov:    <https://w3id.org/spo/voc#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix brick:   <https://brickschema.org/schema/Brick#> .
+@prefix bot:     <https://w3id.org/bot#> .
+
+<https://w3id.org/spo/voc> a owl:Ontology ;
+    dcterms:title "SPO Vocabularies"@en ;
+    dcterms:description "SKOS concept schemes for the Sensor Placement Ontology. v0.20 adds the OccupantReports collection for self-reported thermal sensation, comfort and preference. v0.19 lists every Brick class an observable accepts (and spov:excludedBrickClass for those it deliberately does not) and adds nine indoor-air-quality observables: TVOC, PM1, PM2.5, PM10, CO, formaldehyde, NO2, ozone, radon. v0.18 drops qudt:hasUnit from the observables whose units Brick or QUDT state (CO2Concentration, AirTemperature, RelativeHumidity, Illuminance, OpenState); Occupancy and OccupantCount keep theirs as named exceptions. v0.17 adds HorizontalToFace (#28). v0.16 redefines OccupancyZone as the occupied zone (ASHRAE 55, EN 16798-3). v0.15 drops the room-register clause from InternalWall (the register was removed). v0.14 added DistanceToCeiling and the ZoneReferencedDistance broader concept. Earlier revisions added sensor kinds, observables, element types and placement distance types."@en ;
+    dcterms:created "2026-07-06"^^xsd:date ;
+    dcterms:modified "2026-12-16"^^xsd:date ;
+    owl:versionInfo "0.20 (draft)" ;
+    rdfs:seeAlso <https://w3id.org/spo> .
+
+###########################################################################
+# PlacementDistanceTypeScheme (v0.5→0.6 renamed) — placement-distance classification
+#
+# Five SKOS concepts classifying spo:PlacementDistance instances,
+# used via spo:hasDistanceType — same pattern as
+# PropertyKindScheme / spo:hasPropertyKind.
+# Wall-relationship classification determines which horizontal metric
+# applies; HeightAboveFloor and DistanceToCeiling are vertical metrics.
+# All measures carry a QUDT two-tier value (qudt:quantityValue ->
+# QuantityValue). The four horizontal types carry
+# spo:referenceElement -> bot:Element; HeightAboveFloor does not
+# (reference plane is the zone floor).
+###########################################################################
+
+spov:PlacementDistanceTypeScheme a skos:ConceptScheme ;
+    skos:prefLabel "Placement Distance Type Scheme"@en ;
+    skos:definition "Classifies placement distances (spo:PlacementDistance) by metric type. Used with spo:hasDistanceType. Adding a new metric type is a vocabulary extension, not an ontology schema change — same pattern as PropertyKindScheme."@en ;
+    skos:editorialNote "v0.5 (24 Aug 2026): initial scheme for the distance-model redesign. Five seed concepts: three wall-relationship metrics (AlongWallToEdge, AlongWallToCorner, NormalDistance), one general fallback (HorizontalEuclidean), one vertical (HeightAboveFloor). Extend as needed when new wall-geometry rules (C4-C6) produce additional metric types."@en .
+
+spov:AlongWallToEdge a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "along-wall to edge"@en ;
+    skos:definition "Horizontal distance from the sensor projection to an opening's nearer edge: along the host wall's room-side face for an opening on that wall (zero within its span), or unfolded across one corner to an opening on an adjacent wall. The unfolded value sums the distance along the host wall to its room-side face intersection with the adjacent wall and the distance along that wall's room-side face to the opening's nearer edge. Each leg follows its wall-local u-axis. No value is defined for an opening beyond one adjacent wall. Reference element: the opening."@en ;
+    qudt:hasUnit unit:M .
+
+spov:AlongWallToCorner a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "along-wall to corner"@en ;
+    skos:definition "Horizontal distance along the host wall's room-side face from the sensor projection to the corner line where that face meets an adjacent wall's room-side face, at any angle. The two adjacent walls bounding the host face give one value each; a projection beyond a corner gives zero for that end. Measured along the host wall-local u-axis. Reference element: the adjacent wall for that corner."@en ;
+    qudt:hasUnit unit:M .
+
+spov:NormalDistance a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "normal distance"@en ;
+    skos:definition "Perpendicular distance from the sensor to the face of an OPPOSITE wall (parallel wall normals). Measured along the wall normal. Reference element: the opposite wall."@en ;
+    qudt:hasUnit unit:M .
+
+spov:HorizontalEuclidean a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "horizontal Euclidean"@en ;
+    skos:definition "Horizontal straight-line (2D Euclidean) distance from the sensor to the projected boundary of a building element. General fallback when no wall-relationship classification applies. Reference element: the building element."@en ;
+    qudt:hasUnit unit:M .
+
+spov:HorizontalToFace a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "horizontal distance to face"@en ;
+    skos:definition "Horizontal (2D) distance from the sensor to the nearest point of the room-side face of a building element bounding the sensor's room: a wall's face (its centreline offset by half its thickness, limited to its length), or the part of the host wall's face an opening (window, door) spans. Zero when the point lies in the element. Reference element: the wall or the opening. Used for the horizontal bounds of an occupied zone (EN 16798-3 §7.2: distance from the inner surface)."@en ;
+    skos:changeNote "v0.17 (19 Oct 2026, #28): added for occupancy setbacks; HorizontalEuclidean measures to an opening's centroid, not its face."@en ;
+    qudt:hasUnit unit:M .
+
+spov:HeightAboveFloor a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:broader spov:ZoneReferencedDistance ;
+    skos:prefLabel "height above floor"@en ;
+    skos:definition "Vertical distance from the containing zone's floor plane to the sensor, measured along the gravity axis. No spo:referenceElement — the reference plane is implicit (zone floor)."@en ;
+    qudt:hasUnit unit:M .
+
+spov:ZoneReferencedDistance a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:topConceptOf spov:PlacementDistanceTypeScheme ;
+    skos:prefLabel "zone referenced distance"@en ;
+    skos:definition "Distance measured from a placement to an implicit plane of its containing zone."@en .
+
+spov:DistanceToCeiling a skos:Concept ;
+    skos:inScheme spov:PlacementDistanceTypeScheme ;
+    skos:broader spov:ZoneReferencedDistance ;
+    skos:prefLabel "distance to ceiling"@en ;
+    skos:definition "Vertical distance from a placement to the top plane of a prismatic room bounding box."@en ;
+    qudt:hasUnit unit:M .
+
+###########################################################################
+# PropertyKindScheme (v0.4) — building-element property classification
+###########################################################################
+
+spov:PropertyKindScheme a skos:ConceptScheme ;
+    skos:prefLabel "Property Kind Scheme"@en ;
+    skos:definition "Classifies building-element and space properties (spo:ElementProperty, spo:SpaceProperty) by kind. Used with spo:hasPropertyKind. Adding a new property kind is a vocabulary extension, not an ontology schema change. The Pset/Qto distinction from IFC is NOT reflected here — all element and space properties follow one pattern; provenance (prov:wasDerivedFrom) records the IFC source set."@en ;
+    skos:editorialNote "v0.4 (20 Aug 2026): initial scheme. v0.6 (29 Aug 2026): restructured with broader/narrower hierarchy (GeometricProperty, ThermalProperty, ClassificationProperty as top concepts); existing leaf concepts reparented; new leaf concepts added (Volume, Length, Height, Orientation, ThermalConductivity, ThermalResistance, SpecificHeatCapacity). v0.9 (24 Sep 2026): ClearHeight added (geometric vertical extent of a prismatic space, kept apart from Height); NetArea and GrossArea added under Area, which becomes an umbrella concept. v0.12 (24 Sep 2026): NetFloorArea and GrossFloorArea added under Area (space floor areas, IFC Qto_SpaceBaseQuantities names)."@en .
+
+# --- Broader concepts (v0.6) ---
+
+spov:GeometricProperty a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:topConceptOf spov:PropertyKindScheme ;
+    skos:prefLabel "geometric property"@en ;
+    skos:definition "Properties describing the geometric/dimensional attributes of building elements or spaces (area, thickness, volume, length, height, orientation)."@en .
+
+spov:ThermalProperty a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:topConceptOf spov:PropertyKindScheme ;
+    skos:prefLabel "thermal property"@en ;
+    skos:definition "Properties describing thermal behaviour of building elements (thermal transmittance, conductivity, resistance, specific heat capacity)."@en .
+
+spov:ClassificationProperty a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:topConceptOf spov:PropertyKindScheme ;
+    skos:prefLabel "classification property"@en ;
+    skos:definition "Categorical classification properties of building elements (construction type, material class)."@en .
+spov:ThermalTransmittance a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:ThermalProperty ;
+    skos:prefLabel "thermal transmittance"@en ;
+    skos:definition "U-value of a building element [W/(m²·K)]. IFC source: Pset_*Common.ThermalTransmittance."@en ;
+    skos:note "Temporal class: dynamic — may change over building lifetime (degradation, renovation, recalculation)."@en ;
+    qudt:hasUnit unit:W-PER-M2-K .
+
+spov:Thickness a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "thickness"@en ;
+    skos:definition "Total thickness of a building element [m]. IFC source: Qto_*BaseQuantities.Width or sum of IfcMaterialLayer.LayerThickness."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:M .
+
+spov:Area a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "area"@en ;
+    skos:definition "Surface area of a building element or of a space [m²]. IFC source: Qto_*BaseQuantities (GrossSideArea, NetSideArea, NetFloorArea, GrossFloorArea, etc.)."@en ;
+    skos:scopeNote "Umbrella concept since v0.9: values are asserted on its narrower concepts, never on Area itself, so every area value states what it measures and what was subtracted. Element surfaces: spov:NetArea, spov:GrossArea. Space floor areas (v0.12): spov:NetFloorArea, spov:GrossFloorArea."@en ;
+    skos:note "Temporal class: static — value fixed at construction, recomputed only on geometric change."@en ;
+    qudt:hasUnit unit:M2 .
+
+spov:NetArea a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:Area ;
+    skos:prefLabel "net area"@en ;
+    skos:definition "Surface area of a building element with openings (windows, doors, voids) subtracted [m²]. For a wall, its net side area. IFC source: Qto_WallBaseQuantities.NetSideArea."@en ;
+    skos:note "Temporal class: static — value fixed at construction, recomputed only on geometric change."@en ;
+    qudt:hasUnit unit:M2 .
+
+spov:GrossArea a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:Area ;
+    skos:prefLabel "gross area"@en ;
+    skos:definition "Surface area of a building element without subtracting openings [m²]. For a wall, its gross side area. IFC source: Qto_WallBaseQuantities.GrossSideArea."@en ;
+    skos:note "Temporal class: static — value fixed at construction, recomputed only on geometric change."@en ;
+    qudt:hasUnit unit:M2 .
+
+spov:NetFloorArea a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:Area ;
+    skos:prefLabel "net floor area"@en ;
+    skos:definition "Usable floor area of a space [m²], per IFC: the sum of all usable floor areas covered by the space, excluding the area covered by elements inside it (columns, inner walls, built-ins), slab openings and other protruding elements, with no reduction for low headroom. IFC source: Qto_SpaceBaseQuantities.NetFloorArea."@en ;
+    skos:scopeNote "Values are the file's own. Exporters do not all follow the IFC definition: ArchiCAD writes its reduced area (NRF) here, with a user-set room factor (0.97 in FZK-Haus) and a deduction under sloping roofs, both of which the IFC definition excludes (assumption P11). Never derived from geometry: subtracting the elements inside a space needs to know which elements are inside, and IFC containment cannot show that an element is absent."@en ;
+    skos:note "Temporal class: static — value fixed at construction, recomputed only on geometric change."@en ;
+    qudt:hasUnit unit:M2 .
+
+spov:GrossFloorArea a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:Area ;
+    skos:prefLabel "gross floor area"@en ;
+    skos:definition "Floor area of a space [m²], per IFC: the sum of all floor areas covered by the space, including the area covered by elements inside it (columns, inner walls, etc.) and excluding the area covered by wall claddings. IFC source: Qto_SpaceBaseQuantities.GrossFloorArea; when the file has none, derived as the horizontal projection of the space's body mesh (rule C9)."@en ;
+    skos:note "Temporal class: static — value fixed at construction, recomputed only on geometric change."@en ;
+    qudt:hasUnit unit:M2 .
+
+spov:ConstructionType a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:ClassificationProperty ;
+    skos:prefLabel "construction type"@en ;
+    skos:definition "Categorical construction classification of a building element (e.g. lightweight, heavyweight, timber-frame). Source: IFC property sets or manual classification."@en ;
+    skos:note "Temporal class: static — classification fixed at construction."@en .
+# --- New leaf concepts (v0.6) ---
+
+spov:Volume a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "volume"@en ;
+    skos:definition "Enclosed volume of a building space [m³]. Source: IFC Qto_SpaceBaseQuantities.GrossVolume or derived from geometry."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:M3 .
+
+spov:Length a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "length"@en ;
+    skos:definition "Length of a building element along its primary axis [m]. Source: IFC Qto_*BaseQuantities.Length."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:M .
+
+spov:Height a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "height"@en ;
+    skos:definition "Height of a building element or space [m]. Source: IFC Qto_*BaseQuantities.Height."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:M .
+
+spov:ClearHeight a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "clear height"@en ;
+    skos:altLabel "Lichte Höhe"@de ;
+    skos:definition "Vertical clear distance between the floor and the ceiling of a space [m], taken as the vertical (z) extent of the space's geometric representation. Only defined when that representation is a vertical prism (flat, level floor and ceiling); a space with a sloped ceiling has no single clear height."@en ;
+    skos:scopeNote "Narrower in meaning than spov:Height, whose convention follows whatever the exporter wrote into its Qto set. Deliberately NOT skos:narrower of spov:Height, so a query for Height never silently returns a geometric estimate. Exporter quantities named ClearHeight are not mapped here: ClearHeight is not a quantity of the IFC4 / IFC4.3 Qto_SpaceBaseQuantities template (checked against the buildingSMART templates bundled with IfcOpenShell 0.8.5), and ArchiCAD's own ClearHeight for FZK-Haus's sloped attic space (4.0 m) differs from its geometry (3.387 m)."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:M .
+
+spov:Orientation a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:GeometricProperty ;
+    skos:prefLabel "orientation"@en ;
+    skos:definition "Compass orientation of a building element surface, expressed as azimuth angle [degrees from north, clockwise]. Derived from the element's outward-facing normal projected onto the horizontal plane."@en ;
+    skos:note "Temporal class: static — value fixed at construction."@en ;
+    qudt:hasUnit unit:DEG .
+
+spov:ThermalConductivity a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:ThermalProperty ;
+    skos:prefLabel "thermal conductivity"@en ;
+    skos:definition "Thermal conductivity of a building element or material layer [W/(m·K)]. Source: IFC Pset_MaterialThermal.ThermalConductivity."@en ;
+    skos:note "Temporal class: static — material property."@en ;
+    qudt:hasUnit unit:W-PER-M-K .
+
+spov:ThermalResistance a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:ThermalProperty ;
+    skos:prefLabel "thermal resistance"@en ;
+    skos:definition "Thermal resistance (R-value) of a building element [(m²·K)/W]. Inverse of thermal transmittance for homogeneous layers. Source: IFC Pset_*Common.ThermalTransmittance (inverted) or Pset_MaterialThermal."@en ;
+    skos:note "Temporal class: dynamic — may change over building lifetime."@en ;
+    qudt:hasUnit unit:M2-K-PER-W .
+
+spov:SpecificHeatCapacity a skos:Concept ;
+    skos:inScheme spov:PropertyKindScheme ;
+    skos:broader spov:ThermalProperty ;
+    skos:prefLabel "specific heat capacity"@en ;
+    skos:definition "Specific heat capacity of a building element or material [J/(kg·K)]. Source: IFC Pset_MaterialThermal.SpecificHeatCapacity."@en ;
+    skos:note "Temporal class: static — material property."@en ;
+    qudt:hasUnit unit:J-PER-KiloGM-K .
+
+###########################################################################
+# FunctionalZoneTypeScheme (v0.6) — functional zone classification
+###########################################################################
+
+spov:FunctionalZoneTypeScheme a skos:ConceptScheme ;
+    skos:prefLabel "Functional Zone Type Scheme"@en ;
+    skos:definition "Classifies functional zones (spo:FunctionalZone) by purpose. Used with spo:hasFunctionalZoneType. Adding a new zone type is a vocabulary extension, not an ontology schema change — same pattern as PlacementDistanceTypeScheme and PropertyKindScheme."@en ;
+    skos:editorialNote "v0.6 (29 Aug 2026): initial scheme. Three seed concepts: ThermalZone, OccupancyZone, SolarExposureZone. Extend as needed when new functional groupings are required."@en .
+
+spov:ThermalZone a skos:Concept ;
+    skos:inScheme spov:FunctionalZoneTypeScheme ;
+    skos:topConceptOf spov:FunctionalZoneTypeScheme ;
+    skos:prefLabel "thermal zone"@en ;
+    skos:definition "A spatial region within which sensors share a common thermal environment — similar air temperature behaviour, same HVAC zone, or thermally coupled by convection/radiation. Derived from sensor clustering, HVAC zoning, or thermal simulation."@en .
+
+spov:OccupancyZone a skos:Concept ;
+    skos:inScheme spov:FunctionalZoneTypeScheme ;
+    skos:topConceptOf spov:FunctionalZoneTypeScheme ;
+    skos:prefLabel "occupancy zone"@en ;
+    skos:definition "The part of a space intended for occupants (the occupied zone): a volume bounded by horizontal and vertical planes at set distances from the floor, the walls, windows and heating or cooling equipment, inside which the indoor-climate requirements must be met. Meaning of ANSI/ASHRAE Standard 55 'occupied zone' and DIN EN 16798-3:2017 §3/§7.2 'Aufenthaltsbereich'. Its bounds are data (occupancy profiles), not part of the concept."@en ;
+    skos:changeNote "v0.16 (19 Oct 2026): redefined as the occupied zone of ASHRAE 55 / EN 16798-3 (where people are). The earlier definition — a region governed by a single occupancy state or schedule — is dropped; no graph minted an OccupancyZone before #26."@en .
+
+spov:SolarExposureZone a skos:Concept ;
+    skos:inScheme spov:FunctionalZoneTypeScheme ;
+    skos:topConceptOf spov:FunctionalZoneTypeScheme ;
+    skos:prefLabel "solar exposure zone"@en ;
+    skos:definition "A spatial region with shared solar radiation characteristics — similar direct/diffuse irradiance profile due to window orientation, shading geometry, or facade exposure. Derived from solar simulation or window-to-sensor spatial relationships. Time-varying: sun position and shading change over the day and year."@en .
+
+###########################################################################
+# ObservableScheme (v0.7) — sensor observable classification
+#
+# SKOS concepts for sensor-measured quantities that SPO can provide as
+# time series. Plain skos:notation values are the Brick sensor classes the
+# concept accepts — listed, never inferred: a Brick subclass measuring the
+# same quantity may measure something else (Supply_Air_Temperature_Sensor is
+# duct air, not room air; an Outside_Air_* class says outdoors while the
+# zone default would take whatever room the device sits in — an outdoor
+# sensor uses the plain class, whose default on the site is the site).
+# spov:excludedBrickClass names those, so a new
+# Brick subclass is noticed (tests/test_brick_class_coverage.py), not taken in;
+# skos:notation typed as spov:IfcSensorTypeEnum carries an IFC4 enum value
+# only where it unambiguously identifies this observable.
+# Which units a sensor may be given in comes from Brick and QUDT (the Brick
+# quantity's qudt:applicableUnit, else the QUDT quantity kind's); qudt:hasUnit
+# appears here ONLY where that chain states none — each such exception names
+# its assumption ID in an editorialNote (tests/test_unit_exceptions.py).
+# Units are checked, never converted.
+###########################################################################
+
+spov:excludedBrickClass a owl:AnnotationProperty ;
+    rdfs:label "excluded Brick class"@en ;
+    skos:definition "A Brick sensor class that measures the same Brick quantity as the observable but is deliberately not accepted for it, because what it measures differs (e.g. air in a duct rather than in the room). Lets a test tell a deliberate exclusion from a Brick subclass nobody has looked at."@en ;
+    rdfs:comment "Added in spo-voc 0.19 (21 Oct 2026)."@en .
+
+spov:ObservableScheme a skos:ConceptScheme ;
+    skos:prefLabel "Observable Scheme"@en ;
+    skos:definition "Classifies sensor observables that SPO can provide as time series data. Used with sosa:observedProperty via the observable token in task JSON requires_observables."@en ;
+    skos:editorialNote "v0.7 (02 Sep 2026): initial scheme. Three seed concepts migrated from schemas/observables-1.0.json. skos:notation carries Brick sensor class local name for workbook ingestion mapping. v0.13 (24 Sep 2026): Occupancy, OccupantCount and OpenState added — states of a space or an opening rather than of the air; their feature of interest is stated on the observation collection (sosa:hasFeatureOfInterest)."@en .
+
+spov:CO2Concentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "CO\u2082 concentration"@en ;
+    skos:definition "Mole fraction of CO\u2082 in indoor air."@en ;
+    skos:notation "CO2_Sensor", "CO2_Level_Sensor", "Zone_CO2_Level_Sensor",
+        "CO2SENSOR"^^spov:IfcSensorTypeEnum ;
+    spov:excludedBrickClass "Return_Air_CO2_Sensor", "Outside_Air_CO2_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:AirTemperature a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "air temperature"@en ;
+    skos:definition "Dry-bulb temperature of indoor air."@en ;
+    skos:notation "Air_Temperature_Sensor", "Room_Air_Temperature_Sensor", "Zone_Air_Temperature_Sensor",
+        "TEMPERATURESENSOR"^^spov:IfcSensorTypeEnum ;
+    spov:excludedBrickClass "Outside_Air_Temperature_Sensor", "Supply_Air_Temperature_Sensor", "Preheat_Supply_Air_Temperature_Sensor", "Return_Air_Temperature_Sensor",
+        "Exhaust_Air_Temperature_Sensor", "Mixed_Air_Temperature_Sensor", "Intake_Air_Temperature_Sensor", "Underfloor_Air_Temperature_Sensor",
+        "Average_Zone_Air_Temperature_Sensor", "Coldest_Zone_Air_Temperature_Sensor", "Warmest_Zone_Air_Temperature_Sensor",
+        "Outside_Air_Temperature_Enable_Differential_Sensor", "Low_Outside_Air_Temperature_Enable_Differential_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:RelativeHumidity a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "relative humidity"@en ;
+    skos:definition "Present state of absolute humidity relative to maximum humidity at the same temperature."@en ;
+    skos:notation "Relative_Humidity_Sensor", "Zone_Air_Humidity_Sensor",
+        "HUMIDITYSENSOR"^^spov:IfcSensorTypeEnum ;
+    spov:excludedBrickClass "Outside_Air_Humidity_Sensor", "Supply_Air_Humidity_Sensor", "Return_Air_Humidity_Sensor", "Exhaust_Air_Humidity_Sensor", "Mixed_Air_Humidity_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:Illuminance a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "illuminance"@en ;
+    skos:definition "Luminous flux incident on a surface per unit area. Not luminance (cd/m\u00b2), which is light emitted or reflected from a surface in a given direction."@en ;
+    skos:editorialNote "Added 23 Sep 2026 for the SampleHouse VEML7700 sensor. QUDT 3.5.0 files unit:LUX under quantitykind:LuminousFluxPerArea, and quantitykind:Illuminance declares qudt:applicableUnit unit:LUX itself, so the unit comes from QUDT."@en ;
+    skos:notation "Illuminance_Sensor", "LIGHTSENSOR"^^spov:IfcSensorTypeEnum ;
+    spov:excludedBrickClass "Outside_Illuminance_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+# Self-reported values keep the provider's original dimensionless numbers.
+spov:OccupantReports a skos:Collection ;
+    skos:prefLabel "occupant self-reports"@en ;
+    skos:member spov:ThermalSensation, spov:ThermalComfort, spov:ThermalPreference .
+
+spov:ThermalSensation a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "thermal sensation"@en ;
+    skos:definition "How warm or cold the respondent feels."@en .
+
+spov:ThermalComfort a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "thermal comfort"@en ;
+    skos:definition "How comfortable the respondent feels with the thermal conditions."@en .
+
+spov:ThermalPreference a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "thermal preference"@en ;
+    skos:definition "The change in thermal conditions the respondent would prefer."@en .
+
+spov:Occupancy a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "occupancy"@en ;
+    skos:definition "Whether a space is occupied at a given time: 1 = occupied, 0 = not occupied. The feature of interest is the space. Measured (e.g. a presence detector) or stated by a virtual sensor such as an occupancy schedule — which of the two is recorded on the sensor (spo:hasSensorKind), not in this concept, so an algorithm consumes both the same way."@en ;
+    skos:editorialNote "Added 24 Sep 2026 for A1-eq, which took occupancy as a hand-passed runtime parameter. Boolean state stored as 0/1; QUDT has no boolean unit, so unit:UNITLESS."@en,
+        "Unit exception, assumption S20: brick:Occupancy states no unit and no broader quantity kind, so spo-voc states unit:UNITLESS."@en ;
+    qudt:hasUnit unit:UNITLESS ;
+    skos:notation "Occupancy_Sensor";
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:OccupantCount a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "occupant count"@en ;
+    skos:definition "Number of people in a space at a given time. The feature of interest is the space. Distinct from spov:Occupancy, which only says whether anyone is there."@en ;
+    skos:editorialNote "Added 24 Sep 2026 for A1-eq (runtime parameter occupant_count until now)."@en,
+        "Unit exception, assumption S21: Brick 1.4.4 comments out unit People on brick:Occupancy_Count and its broader qudtqk:Dimensionless lists only UNITLESS, so spo-voc states unit:NUM (a count)."@en ;
+    qudt:hasUnit unit:NUM ;
+    skos:notation "Occupancy_Count_Sensor";
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:OpenState a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "open state"@en ;
+    skos:definition "Whether an opening is open at a given time: 1 = open, 0 = closed. The feature of interest is the window or door itself (sosa:hasFeatureOfInterest), never inferred from where a sensor is mounted — a BMS status point has no mounting at all. Windows and doors share this concept; which one is observed follows from the feature of interest."@en ;
+    skos:editorialNote "Added 24 Sep 2026 for A1-eq (runtime parameter window_states until now). Brick Contact_Sensor is the usual physical device. Boolean state stored as 0/1; its unit unit:UNITLESS comes from QUDT (qudtqk:Dimensionless)."@en ;
+    skos:notation "Contact_Sensor", "CONTACTSENSOR"^^spov:IfcSensorTypeEnum .
+
+spov:TVOCConcentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "TVOC concentration"@en ;
+    skos:definition "The concentration of total volatile organic compounds in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en ;
+    skos:notation "TVOC_Sensor", "TVOC_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:PM1Concentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "PM1 concentration"@en ;
+    skos:definition "The concentration of particulates with diameter of 1 micron or less in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en ;
+    skos:notation "PM1_Sensor", "PM1_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:PM25Concentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "PM2.5 concentration"@en ;
+    skos:definition "The concentration of particulates with diameter of 2.5 microns or less in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en ;
+    skos:notation "PM2.5_Sensor", "PM2.5_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:PM10Concentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "PM10 concentration"@en ;
+    skos:definition "The concentration of particulates with diameter of 10 microns or less in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en ;
+    skos:notation "PM10_Sensor", "PM10_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:COConcentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "CO concentration"@en ;
+    skos:definition "The concentration of carbon monoxide in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en,
+        "Unit exception, assumption S24: Brick 1.4.4 lists only PPB and PPM for this quantity, but guidelines state it as a mass concentration (WHO 2010 indoor air guidelines: formaldehyde 0.1 mg/m3, carbon monoxide in mg/m3, nitrogen dioxide in µg/m3; WHO 2021 air quality guidelines: ozone in µg/m3), so spo-voc adds unit:MilliGM-PER-M3 and unit:MicroGM-PER-M3. Values are stored as given, never converted."@en ;
+    qudt:hasUnit unit:MilliGM-PER-M3, unit:MicroGM-PER-M3 ;
+    skos:notation "CO_Sensor", "CO_Level_Sensor", "COSENSOR"^^spov:IfcSensorTypeEnum ;
+    spov:excludedBrickClass "Return_Air_CO_Sensor", "Outside_Air_CO_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:FormaldehydeConcentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "formaldehyde concentration"@en ;
+    skos:definition "The concentration of formaldehyde in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en,
+        "Unit exception, assumption S24: Brick 1.4.4 lists only PPB and PPM for this quantity, but guidelines state it as a mass concentration (WHO 2010 indoor air guidelines: formaldehyde 0.1 mg/m3, carbon monoxide in mg/m3, nitrogen dioxide in µg/m3; WHO 2021 air quality guidelines: ozone in µg/m3), so spo-voc adds unit:MilliGM-PER-M3 and unit:MicroGM-PER-M3. Values are stored as given, never converted."@en ;
+    qudt:hasUnit unit:MilliGM-PER-M3, unit:MicroGM-PER-M3 ;
+    skos:notation "Formaldehyde_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:NO2Concentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "NO\u2082 concentration"@en ;
+    skos:definition "The concentration of nitrogen dioxide in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en,
+        "Unit exception, assumption S24: Brick 1.4.4 lists only PPB and PPM for this quantity, but guidelines state it as a mass concentration (WHO 2010 indoor air guidelines: formaldehyde 0.1 mg/m3, carbon monoxide in mg/m3, nitrogen dioxide in µg/m3; WHO 2021 air quality guidelines: ozone in µg/m3), so spo-voc adds unit:MilliGM-PER-M3 and unit:MicroGM-PER-M3. Values are stored as given, never converted."@en ;
+    qudt:hasUnit unit:MilliGM-PER-M3, unit:MicroGM-PER-M3 ;
+    skos:notation "NO2_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:OzoneConcentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "ozone concentration"@en ;
+    skos:definition "The concentration of ozone in air."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en,
+        "Unit exception, assumption S24: Brick 1.4.4 lists only PPB and PPM for this quantity, but guidelines state it as a mass concentration (WHO 2010 indoor air guidelines: formaldehyde 0.1 mg/m3, carbon monoxide in mg/m3, nitrogen dioxide in µg/m3; WHO 2021 air quality guidelines: ozone in µg/m3), so spo-voc adds unit:MilliGM-PER-M3 and unit:MicroGM-PER-M3. Values are stored as given, never converted."@en ;
+    qudt:hasUnit unit:MilliGM-PER-M3, unit:MicroGM-PER-M3 ;
+    skos:notation "Ozone_Level_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+spov:RadonConcentration a skos:Concept ;
+    skos:inScheme spov:ObservableScheme ;
+    skos:topConceptOf spov:ObservableScheme ;
+    skos:prefLabel "radon concentration"@en ;
+    skos:definition "The concentration of radioactivity due to radon in air (activity concentration)."@en ;
+    skos:editorialNote "Added 21 Oct 2026 (spo-voc 0.19, indoor air quality). Definition from the Brick 1.4.4 quantity; units from Brick."@en ;
+    skos:notation "Radon_Concentration_Sensor" ;
+    spo:defaultFeatureOfInterest bot:Zone .
+
+###########################################################################
+# BuildingElementTypeScheme (v0.8) — building element type classification
+#
+# Classifies building elements by their functional role in the building
+# envelope and spatial structure. Used with spo:hasElementType to let
+# algorithms declare which element types they need (e.g. "give me only
+# external walls"). The element class comes from the IFC entity type (BEO
+# class, rule L5). External = the wall shares a bot:Interface with a
+# bot:Site (rule L4); that interface comes from an EXTERNAL, EXTERNAL_EARTH
+# or EXTERNAL_WATER space boundary (not EXTERNAL_FIRE: another building)
+# or Pset_WallCommon.IsExternal = true. Internal is asserted only from
+# positive evidence (IsExternal = false, or all space boundaries INTERNAL);
+# a wall with neither stays unclassified.
+###########################################################################
+
+spov:BuildingElementTypeScheme a skos:ConceptScheme ;
+    skos:prefLabel "Building Element Type Scheme"@en ;
+    skos:definition "Classifies building elements by functional role. Used with spo:hasElementType in the knowledge graph and requires_element_types in task JSON. Adding a new element type is a vocabulary extension."@en ;
+    skos:editorialNote "v0.8 (03 Sep 2026): initial scheme. Six seed concepts covering the primary envelope and spatial boundary elements."@en .
+
+spov:ExternalWall a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "external wall"@en ;
+    skos:definition "A wall element forming part of the building envelope, separating interior from exterior. In the graph: an element of class beo:Wall that shares a bot:Interface with a bot:Site (derived, rule L4). IFC source of that interface: an IfcRelSpaceBoundary with InternalOrExternalBoundary = EXTERNAL / EXTERNAL_EARTH / EXTERNAL_WATER, or Pset_WallCommon.IsExternal = true. A boundary flagged EXTERNAL_FIRE (another building on the other side, i.e. a party wall) does not make a wall external."@en .
+
+spov:InternalWall a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "internal wall"@en ;
+    skos:definition "A wall element separating interior spaces. Asserted only from positive evidence: Pset_WallCommon.IsExternal = false; or, when that property is absent, every IfcRelSpaceBoundary of the wall is INTERNAL. A wall without such evidence and without a Site interface is left unclassified — the absence of an outdoor side is not evidence of being internal."@en .
+
+spov:Roof a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "roof"@en ;
+    skos:definition "A roof element or slab acting as roof. IFC source: IfcRoof, or IfcSlab with PredefinedType = ROOF."@en .
+
+spov:FloorSlab a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "floor slab"@en ;
+    skos:definition "A slab element whose role in the building is a floor slab: an intermediate slab between storeys, or a base slab against the ground. A role of the element, independent of viewpoint — the same slab is the floor of the space above it and the ceiling of the space below; that space-relative distinction belongs to the space or its bot:Interface with the slab, not to this type. IFC source: IfcSlab with PredefinedType = FLOOR or BASESLAB (the IfcSlabType's value when it states one)."@en ;
+    skos:changeNote "v0.11 (24 Sep 2026, #20): renamed from spov:Floor, prefLabel 'floor' -> 'floor slab'. 'Floor' read as the floor surface of a room, which is a space property (IFC Qto_SpaceBaseQuantities.NetFloorArea / NetCeilingArea), not an element type. Breaking for readers of the old IRI; no graph emitted it before #20."@en .
+
+spov:Window a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "window"@en ;
+    skos:definition "A window element, typically hosted in a wall. IFC source: IfcWindow."@en .
+
+spov:Door a skos:Concept ;
+    skos:inScheme spov:BuildingElementTypeScheme ;
+    skos:topConceptOf spov:BuildingElementTypeScheme ;
+    skos:prefLabel "door"@en ;
+    skos:definition "A door element, typically hosted in a wall. IFC source: IfcDoor."@en .
+
+###########################################################################
+# SensorKindScheme (v0.13) — physical vs virtual sensors
+#
+# SOSA's sosa:Sensor is a "device, agent (including humans), or software
+# (simulation)". Every time series is therefore some sensor's observation;
+# what differs is whether the sensor has a physical installation. A physical
+# sensor has one or more spo:SensorPlacements; a virtual one (a schedule, a
+# BMS data point, a manual record) has none. Both have a feature of interest.
+# Declared by the provider in the workbook (sensor_metadata.sensor_kind).
+###########################################################################
+
+spov:SensorKindScheme a skos:ConceptScheme ;
+    skos:prefLabel "Sensor Kind Scheme"@en ;
+    skos:definition "Classifies a sensor (ssn:System) as physical or virtual. Used with spo:hasSensorKind. Decides whether the sensor must have spo:SensorPlacements (physical) or must not have any (virtual)."@en ;
+    skos:editorialNote "v0.13 (24 Sep 2026): initial scheme, two concepts (only physical vs virtual; the origin of a virtual sensor is not subdivided)."@en .
+
+spov:Physical a skos:Concept ;
+    skos:inScheme spov:SensorKindScheme ;
+    skos:topConceptOf spov:SensorKindScheme ;
+    skos:prefLabel "physical sensor"@en ;
+    skos:definition "A sensor that is a device installed in the building. It has at least one spo:SensorPlacement stating where and when it was installed; its feature of interest may be stated or derived from the space it is in."@en .
+
+spov:Virtual a skos:Concept ;
+    skos:inScheme spov:SensorKindScheme ;
+    skos:topConceptOf spov:SensorKindScheme ;
+    skos:prefLabel "virtual sensor"@en ;
+    skos:definition "A sensor without a physical installation — a schedule, a building-management-system data point, a manual record, a simulation. It has no spo:SensorPlacement, so its feature of interest cannot be derived from a location and must be stated."@en .

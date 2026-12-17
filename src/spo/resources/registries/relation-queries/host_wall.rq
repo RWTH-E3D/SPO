@@ -1,0 +1,36 @@
+# host_wall@3 — the wall the placement is mounted on (spo:onElement).
+#
+# Parameters (BINDs placed first in WHERE):  ?plc  subject placement
+# Reads only base facts (decision note 20261012 §14): C3.5 and the build-time
+# envelope search write spo:onElement. Without one: a placement in a room
+# has none (C3.5 searched that room's walls); one in no room is
+# undeterminable, since the graph cannot tell "no wall nearby" from "wall
+# geometry missing" (§14.5a). A placement whose nearest wall C3.5 could
+# not decide the room-side face of carries rdfs:comment
+# "host-wall-undecidable: …" and is undeterminable, not none (#51).
+# Ties: the smaller IRI.
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX beo: <https://pi.pauwel.be/voc/buildingelement#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?value ?status ?reason WHERE {
+  BIND(EXISTS { ?plc a spo:SensorPlacement ; geo:hasGeometry ?g } AS ?point)
+  BIND(EXISTS { ?plc spo:inZone ?s . ?s a bot:Space } AS ?room)
+  BIND(EXISTS { ?plc rdfs:comment ?note
+                FILTER(STRSTARTS(STR(?note), "host-wall-undecidable:")) } AS ?undecided_face)
+  OPTIONAL { FILTER(?point)
+             ?plc spo:onElement ?w . ?w a beo:Wall
+             FILTER NOT EXISTS { ?plc spo:onElement ?w2 . ?w2 a beo:Wall
+                                 FILTER(STR(?w2) < STR(?w)) } }
+  BIND(IF(!?point, "undeterminable",
+       IF(BOUND(?w), "true",
+       IF(?undecided_face, "undeterminable",
+       IF(?room, "none", "undeterminable")))) AS ?status)
+  BIND(IF(!?point, "the placement has no point geometry",
+       IF(BOUND(?w), "",
+       IF(?undecided_face, "the nearest wall's room-side face is undecidable (#51)",
+       IF(!?room, "no host wall recorded and the placement is in no room", ""))))
+       AS ?reason)
+  BIND(IF(?status = "true", ?w, ?undecided) AS ?value)
+}

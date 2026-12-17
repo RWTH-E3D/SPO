@@ -1,0 +1,69 @@
+# properties@1 — the property table (decision note 20261012 §16.3, §16.7).
+# Parameters, bound by leading BINDs (each optional except the graphs):
+#   ?ga ?gd     the asserted and the derived named graph
+#   ?subject    keep one subject's rows
+#   ?kindParam  keep the ssn:hasProperty rows of one spov:PropertyKindScheme kind
+#   ?of         keep subjects of one class
+# One row per usable state of every property (all states, not only the
+# current one), one per number stored without a unit (?unit unbound: never
+# usable, listed so it is seen), plus classification rows: spo:hasElementType,
+# spo:hasSensorKind and, for a device, the observable of each channel
+# (ssn:hasSubSystem / sosa:observes / spo:hasPropertyKind). For those,
+# ?text is the concept token and ?kind is unbound.
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX ssn: <http://www.w3.org/ns/ssn/>
+# ?state is projected so DISTINCT never merges two states that look alike
+# (the Python wrapper drops it); classification rows leave it unbound.
+SELECT DISTINCT ?subject ?guid ?via ?kind ?value ?text ?unit ?graph ?label
+                ?source ?generated_at ?state
+WHERE {
+  {
+    GRAPH ?g {
+      ?subject ssn:hasProperty ?p .
+      ?p spo:hasPropertyKind ?k ; spo:hasPropertyState ?state .
+      { ?state qudt:quantityValue ?q . ?q qudt:numericValue ?value ; qudt:hasUnit ?u }
+      UNION { ?state rdfs:label ?text }
+      OPTIONAL { ?p rdfs:label ?label }
+      OPTIONAL { ?state prov:wasDerivedFrom ?source }
+      OPTIONAL { ?state prov:generatedAtTime ?generated_at } }
+    BIND("ssn:hasProperty" AS ?via)
+    BIND(REPLACE(STR(?k), "^.*#", "") AS ?kind)
+    BIND(REPLACE(STR(?u), "^.*/", "") AS ?unit)
+  } UNION {
+    # a number without a unit: listed (unit empty) so it is seen, never used
+    GRAPH ?g {
+      ?subject ssn:hasProperty ?p .
+      ?p spo:hasPropertyKind ?k ; spo:hasPropertyState ?state .
+      ?state qudt:quantityValue ?q . ?q qudt:numericValue ?value .
+      FILTER NOT EXISTS { ?q qudt:hasUnit ?anyUnit }
+      OPTIONAL { ?p rdfs:label ?label }
+      OPTIONAL { ?state prov:wasDerivedFrom ?source }
+      OPTIONAL { ?state prov:generatedAtTime ?generated_at } }
+    BIND("ssn:hasProperty" AS ?via)
+    BIND(REPLACE(STR(?k), "^.*#", "") AS ?kind)
+  } UNION {
+    GRAPH ?g { ?subject spo:hasElementType ?c }
+    BIND("spo:hasElementType" AS ?via)
+    BIND(REPLACE(STR(?c), "^.*#", "") AS ?text)
+  } UNION {
+    GRAPH ?g { ?subject spo:hasSensorKind ?c }
+    BIND("spo:hasSensorKind" AS ?via)
+    BIND(REPLACE(STR(?c), "^.*#", "") AS ?text)
+  } UNION {
+    GRAPH ?g { ?subject ssn:hasSubSystem ?ch . ?ch sosa:observes ?o .
+               ?o spo:hasPropertyKind ?c }
+    BIND("sosa:observes" AS ?via)
+    BIND(REPLACE(STR(?c), "^.*#", "") AS ?text)
+  }
+  FILTER(?g IN (?ga, ?gd))
+  BIND(IF(?g = ?ga, "asserted", "derived") AS ?graph)
+  FILTER(!BOUND(?kindParam) || (?via = "ssn:hasProperty" && ?k = ?kindParam))
+  FILTER(!BOUND(?of) || EXISTS { GRAPH ?gc { ?subject a ?of } })
+  OPTIONAL { GRAPH ?gi { ?subject dcterms:identifier ?guid } }
+}
+ORDER BY ?subject ?via ?kind ?label ?value ?text ?graph

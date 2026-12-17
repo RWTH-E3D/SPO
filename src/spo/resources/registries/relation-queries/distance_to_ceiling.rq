@@ -1,0 +1,25 @@
+# distance_to_ceiling@3 — the stored distance from the placement to its
+# room's ceiling (spov:DistanceToCeiling), in metres.
+#
+# Parameters (BINDs placed first in WHERE):  ?plc  subject placement
+# Reads only base facts (decision note 20261012 §14). Why a value is
+# missing (no point, no room mesh, room not prismatic) is known only to the
+# producer at build time and is not yet in the graph (§14.5a).
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX spov: <https://w3id.org/spo/voc#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+SELECT DISTINCT ?value ?status ?reason WHERE {
+  BIND(EXISTS { ?plc spo:inZone ?a . ?a a bot:Space }
+       && NOT EXISTS { ?plc spo:inZone ?a , ?b . ?a a bot:Space . ?b a bot:Space
+                       FILTER(?a != ?b) } AS ?one)
+  OPTIONAL { FILTER(?one)
+             ?plc spo:hasPlacementDistance ?d .
+             ?d spo:hasDistanceType spov:DistanceToCeiling ;
+                qudt:quantityValue/qudt:numericValue ?v }
+  BIND(IF(?one && BOUND(?v), "true", "undeterminable") AS ?status)
+  BIND(IF(!?one, "the placement is in no room, or in two (IFC container and C1 disagree)",
+       IF(!BOUND(?v), "no stored distance to ceiling (point or room mesh missing, or room not prismatic)", ""))
+       AS ?reason)
+  BIND(IF(?status = "true", ?v, ?undecided) AS ?value)
+}

@@ -1,0 +1,41 @@
+# height_above_floor@3 — the unique C2 HeightAboveFloor numeric value.
+# ?plc is bound by a BIND at the start of WHERE.
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX spo: <https://w3id.org/spo#>
+PREFIX spov: <https://w3id.org/spo/voc#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?value ?status ?reason WHERE {
+  BIND(EXISTS { ?plc spo:inZone ?s . ?s a bot:Space }
+       && NOT EXISTS { ?plc spo:inZone ?a, ?b . ?a a bot:Space .
+                       ?b a bot:Space . FILTER(?a != ?b) } AS ?one)
+  BIND(EXISTS { ?plc a spo:SensorPlacement } AS ?placement)
+  BIND(EXISTS {
+         ?plc spo:hasPlacementDistance ?d .
+         ?d spo:hasDistanceType spov:HeightAboveFloor ;
+            qudt:quantityValue/qudt:numericValue ?raw .
+       } AS ?hasHeight)
+  BIND(EXISTS {
+         ?plc spo:hasPlacementDistance ?d1, ?d2 .
+         ?d1 spo:hasDistanceType spov:HeightAboveFloor ;
+             qudt:quantityValue ?q1 .
+         ?q1 qudt:numericValue ?v1 .
+         ?d2 spo:hasDistanceType spov:HeightAboveFloor ;
+             qudt:quantityValue ?q2 .
+         ?q2 qudt:numericValue ?v2 .
+         FILTER(!sameTerm(?d1, ?d2) || !sameTerm(?q1, ?q2)
+                || !sameTerm(?v1, ?v2))
+       } AS ?ambiguous)
+  BIND(IF(!?one || !?placement || !?hasHeight || ?ambiguous,
+          "undeterminable", "true") AS ?status)
+  BIND(IF(!?one || !?placement,
+          "the placement is in no room, or in two (IFC container and C1 disagree)",
+          IF(!?hasHeight || ?ambiguous, "C2 height is absent or ambiguous", "")) AS ?reason)
+  OPTIONAL {
+    FILTER(?status = "true")
+    ?plc spo:hasPlacementDistance ?d .
+    ?d spo:hasDistanceType spov:HeightAboveFloor ;
+       qudt:quantityValue/qudt:numericValue ?raw .
+    BIND(xsd:double(?raw) AS ?value)
+  }
+}

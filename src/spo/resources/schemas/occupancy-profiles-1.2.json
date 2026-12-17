@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SPO occupancy-layer profiles 1.2",
+  "description": "Vertical occupancy layers from standards (#26, design note 20261018 §6): data, not code. Each registered profile is materialised at build time as spo:FunctionalZone instances, one per room x layer; custom bounds are given at query time. Heights are above the room floor (C2).",
+  "type": "object",
+  "required": [
+    "version",
+    "profiles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.2"
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "zone_type",
+          "source",
+          "layers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.-]+$",
+            "description": "no underscore: the zone IRI joins its fields with '_'"
+          },
+          "zone_type": {
+            "type": "string",
+            "pattern": "^spov:"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "document",
+              "note"
+            ],
+            "properties": {
+              "document": {
+                "type": "string"
+              },
+              "clause": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "layers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "from",
+                "to",
+                "unit"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "no underscore: the zone IRI ends in _<layer>, so the room id (which may contain '_') stays unambiguous"
+                },
+                "from": {
+                  "type": "number"
+                },
+                "to": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "unit:M",
+                  "description": "heights above floor are stored in metres (C2); units are checked, never converted"
+                }
+              }
+            }
+          },
+          "horizontal": {
+            "type": "array",
+            "description": "horizontal setbacks of the occupied zone as the source states them. An entry with `applies_to` is applied (#28): every element it names, bounding the room, must be at least `default` metres from the sensor (rule C10 face distance); one without is recorded only",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "from_surface"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "from_surface": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "default": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "const": "unit:M"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "applies_to": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "types"
+                  ],
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^spov:"
+                      },
+                      "description": "element types (spov:BuildingElementTypeScheme) the setback is measured from"
+                    },
+                    "on_wall": {
+                      "type": "string",
+                      "pattern": "^spov:",
+                      "description": "for openings: only those whose host wall has this type"
+                    }
+                  }
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "applies_to"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "default"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "vertical_range": {
+            "type": "object",
+            "description": "the usual range of each vertical bound the source gives, next to the default the layers use",
+            "properties": {
+              "lower": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "upper": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

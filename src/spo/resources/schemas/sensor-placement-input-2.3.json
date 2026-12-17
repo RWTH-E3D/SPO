@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kg.e3d.rwth-aachen.de/schema/sensor-placement-input-2.3.json",
+  "title": "SPO installation record",
+  "description": "The hand-edited installation record, version 2.3 (12 Oct 2026). Modelled devices are keyed by IfcSensor/IfcFlowInstrument GlobalId and keep their IFC position; only when the IFC gives a device no point may the record fill one in, by site measurements (devices[].position). A position the IFC states is never replaced: if the IFC later states one, the record's is ignored with a warning. A placed_device is a physical sensor absent from the IFC and has a measured point. Virtual sensors have no position. All point, edge, and origin coordinates are metres in the IFC project coordinate frame, the same frame as inventory placement_point and viewer mesh world coordinates; distances are metres along unit directions. Room and spatial relations are derived from the point. Units are checked, never converted. Cross-field rules are listed in x-code-enforced-rules and enforced by spo.ingest.placements_json. New in 2.3: a virtual sensor may carry an installation period, and the same sensor_id may appear in several virtual_sensors entries, one per period, when what its series is about changes (a BMS point reassigned to another room). Periods of one virtual sensor must not overlap; repeated entries must agree on each quantity's timeseries source and unit — only the feature of interest may change.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ifc_project",
+    "devices"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "sensor-placement-input-2.3"
+    },
+    "ifc_project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GlobalId of the IfcProject this record was written against. Must equal the dataset id of the IFC it is loaded with, so a record cannot silently be applied to another building."
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "virtual_sensors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/virtual_sensor"
+      }
+    },
+    "placed_devices": {
+      "type": "array",
+      "description": "Physical devices absent from the IFC and located by site measurements.",
+      "items": {
+        "$ref": "#/$defs/placed_device"
+      }
+    }
+  },
+  "$defs": {
+    "date_or_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})?)?$",
+      "description": "ISO date or date-time, wall-clock time unless an offset is written. A date alone is normalised: valid_from -> that day 00:00; valid_to -> the NEXT day 00:00, i.e. the written day is included and the interval is half-open."
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "ifc_guid",
+        "channels"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ifc_guid": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GlobalId of the IfcSensor (or IfcFlowInstrument) in the IFC."
+        },
+        "sensor_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "The device's id in the graph and in the time-series store key. Default: the IfcSensor's Name when it is unique in the file, else its GlobalId."
+        },
+        "device_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "installed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "installation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "valid_from": {
+              "$ref": "#/$defs/date_or_datetime"
+            },
+            "valid_to": {
+              "$ref": "#/$defs/date_or_datetime"
+            }
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/channel"
+          },
+          "description": "What the device measures. May be empty only while the entry gives a measured position: where a sensor hangs can be recorded before what it measures is known (reported as device-measures-nothing)."
+        },
+        "position": {
+          "$ref": "#/$defs/measured_position",
+          "description": "Only for a device the IFC gives no point: its measured position. Ignored, with a warning, when the IFC states a point."
+        }
+      },
+      "if": {
+        "not": {
+          "required": [
+            "position"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "channels": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "virtual_sensor": {
+      "type": "object",
+      "required": [
+        "sensor_id",
+        "channels"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/virtual_channel"
+          }
+        },
+        "installation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "valid_from": {
+              "$ref": "#/$defs/date_or_datetime"
+            },
+            "valid_to": {
+              "$ref": "#/$defs/date_or_datetime"
+            }
+          },
+          "description": "Validity period of this assignment (record 2.3). The same sensor_id may repeat with non-overlapping periods; absent means one undated period, allowed only when the sensor_id appears once."
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "required": [
+        "sensor_type",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Local name of a Brick 1.4.4 sensor class, e.g. CO2_Sensor."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "QUDT unit local name (or full IRI) the readings are ALREADY in. Must be one of the units Brick or QUDT allow for the sensor_type (spo.vocabulary.allowed_units), or an alias of one (e.g. % for PERCENT_RH); a class with no known units takes any QUDT unit, unchecked. Nothing is converted."
+        },
+        "accuracy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "Stated accuracy (ssn-system:Accuracy), e.g. +/-50 ppm -> value 50.",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "QUDT unit of the accuracy value; null = same as `unit`. Use PERCENT for a relative accuracy."
+            }
+          }
+        },
+        "feature_of_interest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "GlobalId of the room or building element the series is about. May be null for a physical sensor measuring its own room (derived by rule L6); required for element states such as a window's open/closed state."
+        },
+        "timeseries": {
+          "$ref": "#/$defs/timeseries"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "virtual_channel": {
+      "type": "object",
+      "required": [
+        "sensor_type",
+        "unit",
+        "feature_of_interest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sensor_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feature_of_interest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GlobalId of the room or element the virtual series is about. Required: a virtual sensor has no position to derive it from."
+        },
+        "timeseries": {
+          "$ref": "#/$defs/timeseries"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "timeseries": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "path",
+        "column"
+      ],
+      "additionalProperties": false,
+      "description": "Where this channel's readings are. Null or absent = no recorded data (reported as a gap, never guessed).",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CSV or XLSX export, relative to this JSON file."
+        },
+        "sheet": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sheet name, XLSX only."
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact column heading, copied, not retyped."
+        },
+        "timestamp_column": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Column holding the timestamps; null = the export has exactly one datetime column."
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "origin",
+        "direction",
+        "distance"
+      ],
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GlobalId of the referenced IFC room or building element."
+        },
+        "edge": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ],
+          "description": "Two endpoints of the chosen face edge; null means distance off the face normal."
+        },
+        "face_normal": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Outward unit normal of the picked face, retained as optional provenance."
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Point on the edge or face in the IFC project frame, metres."
+        },
+        "direction": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Unit vector into the face from an edge, or outward from the face."
+        },
+        "distance": {
+          "type": "number",
+          "description": "Signed distance in metres along direction; negative is allowed behind the face."
+        }
+      }
+    },
+    "placed_device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sensor_id",
+        "channels",
+        "position"
+      ],
+      "properties": {
+        "sensor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/channel"
+          }
+        },
+        "device_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "installed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "installation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "valid_from": {
+              "$ref": "#/$defs/date_or_datetime"
+            },
+            "valid_to": {
+              "$ref": "#/$defs/date_or_datetime"
+            }
+          }
+        },
+        "position": {
+          "$ref": "#/$defs/measured_position"
+        }
+      }
+    },
+    "measured_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "point",
+        "measurements"
+      ],
+      "properties": {
+        "point": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Solved device point in metres, IFC project coordinate frame; identical to inventory placement_point and viewer mesh world coordinates."
+        },
+        "measurements": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/measurement"
+          }
+        }
+      },
+      "description": "A point fixed by site measurements: at least three planes, dot(point - origin, direction) = distance."
+    }
+  },
+  "x-code-enforced-rules": [
+    "ifc_project equals the IfcProject.GlobalId of the IFC loaded alongside",
+    "every ifc_guid names an IfcSensor or IfcFlowInstrument of that IFC (spo.ingest.ingest_sensors.SENSOR_IFC_CLASSES); no ifc_guid appears twice, and entries with the same ifc_guid cannot resolve to different sensor_ids (including the default from the IFC Name)",
+    "sensor_id is unique across devices, placed_devices, and virtual_sensors, including ids that slugify alike — except that several virtual_sensors entries may share one sensor_id, as periods of one virtual sensor (2.3)",
+    "sensor_type is a Brick sensor class of the committed extract; (sensor_id, sensor_type) is unique within an entry",
+    "unit is the stored unit of the quantity or a registered alias; any other QUDT unit is refused, an unknown one too",
+    "accuracy.unit, when given, is a QUDT unit of the committed extract",
+    "feature_of_interest is the GlobalId of a zone or building element of that IFC",
+    "a physical channel measuring an element state (no room default in spo-voc) states feature_of_interest",
+    "no two channels name the same (path, sheet, column), except the same quantity of one virtual sensor in its several periods (2.3)",
+    "valid_from < valid_to after normalisation",
+    "each measurement reference (placed_devices and devices[].position) is an IFC inventory entity GlobalId whose kind is a feature-of-interest kind (a room, element or the site)",
+    "each direction has length within 1e-3 of one (and is normalized for determinant checking)",
+    "a measured point (placed_device or devices[].position) satisfies every measurement within 0.001 m; report worst residual per device",
+    "at least three measurement directions are independent: best normalized triple determinant > 1e-3, else measurements do not fix a point",
+    "placed_device channels obey exactly the same physical-channel rules for units, feature_of_interest, accuracy, and timeseries",
+    "a placed_device sensor_id cannot equal an IFC sensor GlobalId; IFC sensors retain their model position",
+    "measured point, measurement origin, distance, and direction components are finite numbers",
+    "devices[].position is used only when the IFC gives that device no point; otherwise the IFC point is kept and the record's is reported as record-position-ignored",
+    "virtual_sensors: entries sharing a sensor_id are periods of one virtual sensor; their installation periods must not overlap (half-open, wall-clock), and an entry without valid_from may not share its sensor_id with another entry.",
+    "virtual_sensors: entries sharing a sensor_id must give each sensor_type the same unit and timeseries (path, sheet, column, timestamp_column); only feature_of_interest and notes may differ."
+  ]
+}

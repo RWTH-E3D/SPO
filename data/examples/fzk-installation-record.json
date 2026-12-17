@@ -1,0 +1,439 @@
+{
+  "schema_version": "sensor-placement-input-2.3",
+  "ifc_project": "0lY6P5Ur90TAQnnnI6wtnb",
+  "devices": [
+    {
+      "ifc_guid": "2s6Rje5lPTadRtF7gLfKV6",
+      "sensor_id": "03",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "0oaApbzuEoiz1zQLQNAwKf",
+      "sensor_id": "09",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-living-room-timeseries.csv",
+            "sheet": null,
+            "column": "temperature_C",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-living-room-timeseries.csv",
+            "sheet": null,
+            "column": "co2_ppm",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-living-room-timeseries.csv",
+            "sheet": null,
+            "column": "humidity_RH_pct",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "32wa63YfBzkxo7aBw6jd97",
+      "sensor_id": "15",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "0DJQDIFNOoKwPEBgiPVKDE",
+      "sensor_id": "19",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "1dWKQJeYvzpp6apq41LD23",
+      "sensor_id": "22",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "1dJFyXUQlsP4K6l7f0wD1u",
+      "sensor_id": "23",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "3Q_CQw_9qyrBb8viEGoA6H",
+      "sensor_id": "24",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "2lJpDDbL8nOL91VVJbQBkO",
+      "sensor_id": "28",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "0Sb_Htpkmvme4BGy3mFpwE",
+      "sensor_id": "37",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-bedroom-timeseries.csv",
+            "sheet": null,
+            "column": "temperature_C",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-bedroom-timeseries.csv",
+            "sheet": null,
+            "column": "co2_ppm",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-bedroom-timeseries.csv",
+            "sheet": null,
+            "column": "humidity_RH_pct",
+            "timestamp_column": "timestamp"
+          },
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "0jvgy$f0ugk9U9Z0Q4DfGe",
+      "sensor_id": "43",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "2s$zinobWyaHXkD58a9__F",
+      "sensor_id": "47",
+      "device_model": null,
+      "installed_by": null,
+      "notes": null,
+      "installation": {
+        "valid_from": "2026-08-25T00:00:00+02:00",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "CO2_Sensor",
+          "unit": "PPM",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        },
+        {
+          "sensor_type": "Relative_Humidity_Sensor",
+          "unit": "PERCENT",
+          "feature_of_interest": null,
+          "timeseries": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "ifc_guid": "0LFL79qUJcvIZke8$_pJmP",
+      "sensor_id": "OUT_01",
+      "device_model": null,
+      "installed_by": null,
+      "notes": "gold set: scripted outdoor sensor (tools/add_ifc_sensors.py)",
+      "installation": {
+        "valid_from": "2026-08-25",
+        "valid_to": null
+      },
+      "channels": [
+        {
+          "sensor_type": "Air_Temperature_Sensor",
+          "unit": "DEG_C",
+          "accuracy": {
+            "value": 0.5,
+            "unit": null
+          },
+          "feature_of_interest": null,
+          "timeseries": {
+            "path": "fzk-outdoor-timeseries.csv",
+            "sheet": null,
+            "column": "out_temp_c",
+            "timestamp_column": "time"
+          },
+          "notes": null
+        }
+      ]
+    }
+  ]
+}

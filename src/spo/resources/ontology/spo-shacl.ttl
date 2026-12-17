@@ -1,0 +1,768 @@
+###########################################################################
+# SPO SHACL shapes — draft v0.9
+# Updated 16 Dec 2026
+# Rule 11 permits occupants as their own feature of interest on virtual reports.
+# Rules that exceed core SHACL (interval non-overlap, conditional
+# requirements) use SHACL-SPARQL.
+#
+# v0.3: onFace rule and horizontal-direction guard REMOVED; rules
+# renumbered: 5=FunctionalZone, 6=atInterface consistency, 7=hosting-chain.
+# v0.5: Rule 1 updated (hasRelativePosition -> hasSpatialMeasure, renamed hasPlacementDistance in v0.6).
+# Rule 4 REWRITTEN for PlacementDistance (was RelativePosition; class renamed from DerivedSpatialMeasure in v0.6).
+# v0.6 (#20): Rule 10 added — spo:hasElementType values and the
+# ExternalWall/InternalWall contradiction.
+# v0.7: Rule 11 added — sensor kind (physical sensors are placed, virtual
+# ones are not) and feature of interest on observation collections.
+# v0.9 (12 Oct 2026): Rule 13 added — every observation collection is made
+# in exactly one deployment (spo:madeInDeployment, ontology 0.8.0). Rule 2
+# now covers every sosa:Deployment (virtual periods too) and refuses an
+# undated deployment next to another one of the same sensor (2b). Rule 11b
+# targets spo:SensorPlacement only, so a virtual sensor's plain
+# sosa:Deployment is allowed.
+# v0.10 (14 Oct 2026): Rule 9's number/unit pair check moved to rule 9b,
+# severity sh:Warning, and fixed to look on the qudt:quantityValue node (it
+# never fired before). Decision note §16.7, LA28.
+#
+# NOT expressible in plain SHACL (documented here, enforced procedurally):
+# - Rule 5 (part): spo:inZone-to-FunctionalZone assertions and all M1–M3
+#   materialisations must live in provenance-tagged named graphs —
+#   named-graph placement is outside SHACL's data graph view.
+###########################################################################
+
+@prefix spo:  <https://w3id.org/spo#> .
+@prefix spov: <https://w3id.org/spo/voc#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix ssn:  <http://www.w3.org/ns/ssn/> .
+@prefix ssns: <http://www.w3.org/ns/ssn/systems/> .
+@prefix bot:  <https://w3id.org/bot#> .
+@prefix beo:  <https://pi.pauwel.be/voc/buildingelement#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+spo:NearestOpeningShape a sh:NodeShape ;
+    sh:targetSubjectsOf spo:nearestOpening ;
+    sh:class spo:SensorPlacement ;
+    sh:property [ sh:path spo:nearestOpening ; sh:maxCount 1 ;
+        sh:or ( [ sh:class beo:Window ] [ sh:class beo:Door ] ) ] .
+
+spo:NearestWindowShape a sh:NodeShape ;
+    sh:targetSubjectsOf spo:nearestWindow ;
+    sh:class spo:SensorPlacement ;
+    sh:property [ sh:path spo:nearestWindow ; sh:maxCount 1 ; sh:class beo:Window ] .
+
+spo:NearestDoorShape a sh:NodeShape ;
+    sh:targetSubjectsOf spo:nearestDoor ;
+    sh:class spo:SensorPlacement ;
+    sh:property [ sh:path spo:nearestDoor ; sh:maxCount 1 ; sh:class beo:Door ] .
+
+###########################################################################
+# Rule 12 — Stated sensor accuracy (v0.8, 25 Sep 2026, plan M3.3)
+# 12a: a capability reached by ssns:hasSystemCapability is an
+#      ssns:SystemCapability with at least one ssns:hasSystemProperty.
+# 12b: an ssns:Accuracy has exactly one qudt:quantityValue with exactly one
+#      qudt:numericValue (a positive number) and exactly one qudt:hasUnit.
+###########################################################################
+
+spo:SystemCapabilityShape a sh:NodeShape ;
+    sh:targetObjectsOf ssns:hasSystemCapability ;
+    rdfs:label "Rule 12a: system capability" ;
+    sh:class ssns:SystemCapability ;
+    sh:property [
+        sh:path ssns:hasSystemProperty ;
+        sh:minCount 1 ;
+        sh:message "Rule 12a: a system capability names at least one system property." ;
+    ] .
+
+spo:AccuracyShape a sh:NodeShape ;
+    sh:targetClass ssns:Accuracy ;
+    rdfs:label "Rule 12b: accuracy value" ;
+    sh:property [
+        sh:path qudt:quantityValue ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Rule 12b: an accuracy has exactly one qudt:quantityValue." ;
+    ] ;
+    sh:property [
+        sh:path ( qudt:quantityValue qudt:numericValue ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Rule 12b: an accuracy value has exactly one qudt:numericValue." ;
+    ] ;
+    sh:property [
+        sh:path ( qudt:quantityValue qudt:hasUnit ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Rule 12b: an accuracy value has exactly one qudt:hasUnit." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 12b: an accuracy value is a positive number." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?n WHERE {
+                $this qudt:quantityValue/qudt:numericValue ?n .
+                FILTER (!isNumeric(?n) || ?n <= 0)
+            }
+        """ ;
+    ] .
+
+spo:OpeningOrientationShape a sh:NodeShape ;
+    sh:targetSubjectsOf ssn:hasProperty ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "Opening orientation requires a numeric PropertyState in degrees." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this ssn:hasProperty ?p . ?p spo:hasPropertyKind spov:Orientation .
+                FILTER NOT EXISTS {
+                    ?p spo:hasPropertyState/qudt:quantityValue ?qv .
+                    ?qv qudt:numericValue ?n ; qudt:hasUnit unit:DEG .
+                }
+            }
+        """ ] .
+
+spo:DistanceToCeilingShape a sh:NodeShape ;
+    sh:targetClass spo:PlacementDistance ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "DistanceToCeiling must be measured in metres." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this spo:hasDistanceType spov:DistanceToCeiling .
+                FILTER NOT EXISTS { $this qudt:quantityValue/qudt:hasUnit unit:M }
+            }
+        """ ] .
+
+###########################################################################
+# Rule 1 — SensorPlacement basics
+###########################################################################
+
+spo:SensorPlacementShape a sh:NodeShape ;
+    sh:targetClass spo:SensorPlacement ;
+    rdfs:label "Rule 1: SensorPlacement basics" ;
+
+    # exactly 1 deployed system (sensor or composite ssn:System)
+    sh:property [
+        sh:path ssn:deployedSystem ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Rule 1: a SensorPlacement must have exactly one ssn:deployedSystem (a sensor or a composite ssn:System)." ;
+    ] ;
+
+    # at least one of: onElement, geometry, spatial measure, interface, zone
+    sh:or (
+        [ sh:property [ sh:path spo:onElement ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path geo:hasGeometry ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path spo:hasPlacementDistance ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path spo:atInterface ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path spo:inZone ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "Rule 1: a SensorPlacement must carry at least one of spo:onElement, geo:hasGeometry, spo:hasSpatialMeasure, spo:atInterface, spo:inZone." ;
+
+    # start <= end when both present
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 1: sosa:startTime must be <= sosa:endTime." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this sosa:startTime ?start ; sosa:endTime ?end .
+                FILTER (?start > ?end)
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 2 — Temporal uniqueness: at most one active deployment
+# per sensor at any instant (interval non-overlap; SHACL-SPARQL —
+# beyond core SHACL). Open-ended deployments (no endTime) count as active.
+# v0.9 (12 Oct 2026): every sosa:Deployment, so a virtual sensor's periods
+# are checked too (the ontology is in the data graph, so spo:SensorPlacement
+# instances are targeted through rdfs:subClassOf); 2b: an undated
+# deployment may not share its sensor with another deployment.
+###########################################################################
+
+spo:TemporalUniquenessShape a sh:NodeShape ;
+    sh:targetClass sosa:Deployment ;
+    rdfs:label "Rule 2: temporal uniqueness per sensor" ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 2b: an undated deployment shares its sensor with another deployment, so which one holds at a given time cannot be told." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this ssn:deployedSystem ?sensor .
+                FILTER NOT EXISTS { $this sosa:startTime ?s1 }
+                ?other ssn:deployedSystem ?sensor ;
+                       a/rdfs:subClassOf* sosa:Deployment .
+                FILTER ($this != ?other)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 2: another deployment of the same sensor overlaps this one in time." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this ssn:deployedSystem ?sensor ; sosa:startTime ?s1 .
+                ?other a/rdfs:subClassOf* sosa:Deployment ;
+                       ssn:deployedSystem ?sensor ; sosa:startTime ?s2 .
+                FILTER ($this != ?other)
+                OPTIONAL { $this  sosa:endTime ?e1 }
+                OPTIONAL { ?other sosa:endTime ?e2 }
+                # overlap: s1 < coalesce(e2, +inf) && s2 < coalesce(e1, +inf)
+                FILTER ( !BOUND(?e2) || ?s1 < ?e2 )
+                FILTER ( !BOUND(?e1) || ?s2 < ?e1 )
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 3 — Frame obligation
+###########################################################################
+
+# 3a: any geometry on a SensorPlacement whose WKT lacks an explicit EPSG
+#     CRS URI must declare a local reference frame
+spo:FrameObligationShape a sh:NodeShape ;
+    sh:targetClass spo:SensorPlacement ;
+    rdfs:label "Rule 3a: local geometries must declare their frame" ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 3a: geometry WKT has no explicit EPSG CRS URI, so spo:hasReferenceFrame is mandatory." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?geom WHERE {
+                $this geo:hasGeometry ?geom .
+                ?geom geo:asWKT ?wkt .
+                FILTER (!CONTAINS(STR(?wkt), "opengis.net/def/crs/EPSG"))
+                FILTER NOT EXISTS { ?geom spo:hasReferenceFrame ?f }
+            }
+        """ ;
+    ] .
+
+# 3b: a frame must say WHERE its origin is and WHICH WAY it is turned.
+#     An anchor without an orientation is half a georeference — a translation
+#     with the rotation left to be guessed at — so both are required together
+#     (SPO 0.3.4, 20 Aug 2026; spo:axisConvention retired).
+spo:LocalReferenceFrameShape a sh:NodeShape ;
+    sh:targetClass spo:LocalReferenceFrame ;
+    rdfs:label "Rule 3b: LocalReferenceFrame completeness" ;
+    sh:property [
+        sh:path spo:frameAnchor ;
+        sh:minCount 1 ;
+        sh:message "Rule 3b: every LocalReferenceFrame must have a geodetic spo:frameAnchor." ;
+    ] ;
+    sh:property [
+        sh:path spo:trueNorthRotation ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxExclusive 360 ;
+        sh:message "Rule 3b: every LocalReferenceFrame must declare spo:trueNorthRotation — clockwise degrees from +Y to true north, in [0, 360). A frame with no IFC behind it cannot state which way it faces, and 0 would be a claim rather than a default, so this fails instead of defaulting." ;
+    ] .
+
+###########################################################################
+# Rule 4 — PlacementDistance (v0.5, replaces RelativePosition)
+# Each measure must carry a QUDT value, provenance, and — for horizontal
+# metrics — a reference element. HeightAboveFloor has no referenceElement
+# (the reference plane is the zone floor).
+###########################################################################
+
+spo:PlacementDistanceShape a sh:NodeShape ;
+    sh:targetClass spo:PlacementDistance ;
+    rdfs:label "Rule 4: PlacementDistance structure" ;
+
+    # 4a: exactly one QUDT quantity value
+    sh:property [
+        sh:path qudt:quantityValue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Rule 4a: a PlacementDistance must have exactly one qudt:quantityValue." ;
+    ] ;
+
+    # 4b: the QuantityValue must carry both numericValue and hasUnit
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 4b: the qudt:QuantityValue must carry both qudt:numericValue and qudt:hasUnit." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?qv WHERE {
+                $this qudt:quantityValue ?qv .
+                { FILTER NOT EXISTS { ?qv qudt:numericValue ?v } }
+                UNION
+                { FILTER NOT EXISTS { ?qv qudt:hasUnit ?u } }
+            }
+        """ ;
+    ] ;
+
+    # 4c: provenance required (derived from IFC geometry)
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:minCount 1 ;
+        sh:message "Rule 4c: a PlacementDistance must state prov:wasDerivedFrom (derivation source)." ;
+    ] ;
+
+    # 4c2: exactly one spatial measure type (SKOS concept)
+    sh:property [
+        sh:path spo:hasDistanceType ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class skos:Concept ;
+        sh:message "Rule 4c2: a PlacementDistance must have exactly one spo:hasDistanceType (a skos:Concept from spov:PlacementDistanceTypeScheme)." ;
+    ] ;
+
+    # 4d: referenceElement must be bot:Element when present
+    sh:property [
+        sh:path spo:referenceElement ;
+        sh:maxCount 1 ;
+        sh:class bot:Element ;
+        sh:message "Rule 4d: spo:referenceElement, when present, must be at most one and typed bot:Element." ;
+    ] ;
+
+    # 4e: measures outside ZoneReferencedDistance require referenceElement
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 4e: a PlacementDistance outside ZoneReferencedDistance must have spo:referenceElement." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this spo:hasDistanceType/skos:broader spov:ZoneReferencedDistance }
+                FILTER NOT EXISTS { $this spo:referenceElement ?el }
+            }
+        """ ;
+    ] ;
+
+    # 4f: ZoneReferencedDistance must not have referenceElement
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 4f: a ZoneReferencedDistance must not carry spo:referenceElement." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this spo:hasDistanceType/skos:broader spov:ZoneReferencedDistance ; spo:referenceElement ?el .
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 5 — FunctionalZone: derivation provenance + method/version + temporal
+# validity. (Named-graph tagging of spo:inZone-to-FunctionalZone assertions
+# and M1–M3 materialisations is enforced procedurally — outside SHACL's
+# data graph view.)
+###########################################################################
+
+spo:FunctionalZoneShape a sh:NodeShape ;
+    sh:targetClass spo:FunctionalZone ;
+    rdfs:label "Rule 5: FunctionalZone provenance and validity" ;
+    sh:property [
+        sh:path spo:hasFunctionalZoneType ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class skos:Concept ;
+        sh:message "Rule 5: a FunctionalZone must have exactly one spo:hasFunctionalZoneType (a skos:Concept from spov:FunctionalZoneTypeScheme)." ;
+    ] ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:minCount 1 ;
+        sh:message "Rule 5: a FunctionalZone must state prov:wasDerivedFrom (derivation source)." ;
+    ] ;
+    sh:property [
+        sh:path prov:wasGeneratedBy ;
+        sh:minCount 1 ;
+        sh:message "Rule 5: a FunctionalZone must reference its generating activity carrying method + version." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 5: a FunctionalZone must carry temporal validity (prov:generatedAtTime, or sosa:startTime/endTime interval)." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this prov:generatedAtTime ?t }
+                FILTER NOT EXISTS { $this sosa:startTime ?s }
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 6 — atInterface consistency
+# The interface must connect >= 2 things; must involve the placement's
+# onElement host (if present).
+###########################################################################
+
+spo:AtInterfaceShape a sh:NodeShape ;
+    sh:targetClass spo:SensorPlacement ;
+    rdfs:label "Rule 6: atInterface consistency" ;
+
+    # 6a: interface connects at least two things
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 6a: the bot:Interface of spo:atInterface must be bot:interfaceOf at least two things." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?i WHERE {
+                $this spo:atInterface ?i .
+                FILTER NOT EXISTS {
+                    ?i bot:interfaceOf ?x , ?y .
+                    FILTER (?x != ?y)
+                }
+            }
+        """ ;
+    ] ;
+
+    # 6b: if onElement present, the interface must involve that element
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 6b: the interface must be bot:interfaceOf the placement's spo:onElement host." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?i ?el WHERE {
+                $this spo:atInterface ?i ; spo:onElement ?el .
+                FILTER NOT EXISTS { ?i bot:interfaceOf ?el }
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 7 — Hosting-chain anchoring (fixed-shape access
+# contract): if an asserted sosa:hosts chain reaches a placement's deployed
+# system, the chain's building-element terminus must equal that placement's
+# spo:onElement host. Prevents the chain and the qualified layer from
+# disagreeing. NOTE: uses a sosa:hosts+ property path — acceptable here
+# because validation runs over the MATERIALISED graph (not VKG), and this
+# rule is a consistency check, not a canonical access path.
+###########################################################################
+
+spo:HostingChainAnchoringShape a sh:NodeShape ;
+    sh:targetClass spo:SensorPlacement ;
+    rdfs:label "Rule 7: hosting-chain terminus must equal onElement host" ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 7: an asserted sosa:hosts chain reaches this placement's deployed system from a building element that is not its spo:onElement host." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?sys ?el ?otherEl WHERE {
+                $this ssn:deployedSystem ?sys ; spo:onElement ?el .
+                ?otherEl a bot:Element ; sosa:hosts+ ?sys .
+                FILTER (?otherEl != ?el)
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 8 — ElementProperty structure (v0.4)
+###########################################################################
+
+spo:ElementPropertyShape a sh:NodeShape ;
+    sh:targetClass spo:ElementProperty ;
+    rdfs:label "Rule 8: ElementProperty structure" ;
+
+    # must classify by kind (value from PropertyKindScheme)
+    sh:property [
+        sh:path spo:hasPropertyKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Rule 8: an ElementProperty must have exactly one spo:hasPropertyKind (a skos:Concept from spov:PropertyKindScheme)." ;
+    ] ;
+
+    # must have at least one PropertyState
+    sh:property [
+        sh:path spo:hasPropertyState ;
+        sh:minCount 1 ;
+        sh:message "Rule 8: an ElementProperty must carry at least one spo:hasPropertyState." ;
+    ] .
+###########################################################################
+# Rule 8b — SpaceProperty structure (v0.6)
+###########################################################################
+
+spo:SpacePropertyShape a sh:NodeShape ;
+    sh:targetClass spo:SpaceProperty ;
+    rdfs:label "Rule 8b: SpaceProperty structure" ;
+
+    # must classify by kind (value from PropertyKindScheme)
+    sh:property [
+        sh:path spo:hasPropertyKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Rule 8b: a SpaceProperty must have exactly one spo:hasPropertyKind (a skos:Concept from spov:PropertyKindScheme)." ;
+    ] ;
+
+    # must have at least one PropertyState
+    sh:property [
+        sh:path spo:hasPropertyState ;
+        sh:minCount 1 ;
+        sh:message "Rule 8b: a SpaceProperty must carry at least one spo:hasPropertyState." ;
+    ] .
+
+###########################################################################
+# Rule 9 — PropertyState value completeness (v0.4)
+# OPM-style: each state must carry BOTH qudt:numericValue AND qudt:hasUnit,
+# or neither (categorical properties like ConstructionType use rdfs:label
+# instead). Rule 9 checks provenance; the "both or neither" pair is rule 9b
+# (a Warning, v0.10).
+###########################################################################
+
+spo:PropertyStateShape a sh:NodeShape ;
+    sh:targetClass spo:PropertyState ;
+    rdfs:label "Rule 9: PropertyState value completeness" ;
+
+    # provenance: must say where the value came from
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:minCount 1 ;
+        sh:message "Rule 9: a PropertyState must state prov:wasDerivedFrom (value provenance)." ;
+    ] .
+
+# Rule 9b — the QUDT pair on a PropertyState's value, a WARNING (v0.10,
+# decision note §16.7, LA28). Until v0.10 rule 9 looked for qudt:numericValue
+# on the PropertyState itself, where no emitter puts it (the number sits on
+# the qudt:quantityValue node), so it never fired. A number without a unit is
+# never used — units are checked, never guessed — and is reported, not
+# rejected: severity sh:Warning, which validate_graph lets a load pass.
+spo:PropertyStateUnitShape a sh:NodeShape ;
+    sh:targetClass spo:PropertyState ;
+    rdfs:label "Rule 9b: PropertyState value has a number and a unit together" ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 9b: qudt:numericValue and qudt:hasUnit must appear together on a PropertyState's qudt:quantityValue (both or neither); a number without a unit is never used." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this qudt:quantityValue ?qv .
+                {
+                    ?qv qudt:numericValue ?value .
+                    FILTER NOT EXISTS { ?qv qudt:hasUnit ?u }
+                }
+                UNION
+                {
+                    ?qv qudt:hasUnit ?value .
+                    FILTER NOT EXISTS { ?qv qudt:numericValue ?v }
+                }
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 10 — Element type (v0.6, #20)
+# 10a: every spo:hasElementType value is a concept of
+#      spov:BuildingElementTypeScheme (needs spo-voc.ttl in the data graph,
+#      as rule 4c2 does).
+# 10b: no element is both ExternalWall and InternalWall. ExternalWall is
+#      derived from a Site interface (rule L4), InternalWall asserted from
+#      IFC evidence (IsExternal = false, all-INTERNAL boundaries, register
+#      partition). Both at once means the sources contradict each other;
+#      the ontology cannot reject that under the open world, SHACL does.
+###########################################################################
+
+spo:ElementTypeShape a sh:NodeShape ;
+    sh:targetSubjectsOf spo:hasElementType ;
+    rdfs:label "Rule 10: element type" ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 10a: a spo:hasElementType value must be a skos:Concept in spov:BuildingElementTypeScheme." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this spo:hasElementType ?value .
+                FILTER NOT EXISTS {
+                    ?value a skos:Concept ;
+                           skos:inScheme spov:BuildingElementTypeScheme .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 10b: an element cannot be both spov:ExternalWall and spov:InternalWall — the IFC evidence for this wall contradicts itself (e.g. Pset_WallCommon.IsExternal = false but an EXTERNAL space boundary)." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this spo:hasElementType spov:ExternalWall ,
+                                         spov:InternalWall .
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 11 — Sensor kind and feature of interest (v0.7, 24 Sep 2026)
+# 11a: a device's spo:hasSensorKind is exactly one concept of
+#      spov:SensorKindScheme.
+# 11b: a virtual sensor is deployed by no spo:SensorPlacement.
+# 11c: a physical sensor is deployed by at least one spo:SensorPlacement.
+# 11d: an observation collection has at most one feature of interest (SSN:
+#      an Observation has exactly one; the collection's is shared by all
+#      members).
+# 11e: a virtual sensor's collections state their feature of interest —
+#      nothing can derive it (no placement).
+# 11f: a feature of interest is a zone or a building element.
+# A physical sensor's collection with NO feature of interest is not a
+# violation: rule L6 derives it where it can, and where it cannot the
+# sufficiency check reports it as undeterminable for the task that needs it.
+###########################################################################
+
+spo:SensorKindShape a sh:NodeShape ;
+    sh:targetSubjectsOf spo:hasSensorKind ;
+    rdfs:label "Rule 11a-c: sensor kind" ;
+    sh:property [
+        sh:path spo:hasSensorKind ;
+        sh:maxCount 1 ;
+        sh:message "Rule 11a: a sensor has exactly one spo:hasSensorKind." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 11a: a spo:hasSensorKind value must be a skos:Concept in spov:SensorKindScheme." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this spo:hasSensorKind ?value .
+                FILTER NOT EXISTS {
+                    ?value a skos:Concept ; skos:inScheme spov:SensorKindScheme .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 11b: a virtual sensor must not be deployed by a spo:SensorPlacement — it has no position; its periods are plain sosa:Deployments (0.8.0)." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?plc WHERE {
+                $this spo:hasSensorKind spov:Virtual .
+                ?plc ssn:deployedSystem $this ; a spo:SensorPlacement .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 11c: a physical sensor must be deployed by at least one spo:SensorPlacement." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this spo:hasSensorKind spov:Physical .
+                FILTER NOT EXISTS { ?plc ssn:deployedSystem $this }
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Rule 13 — Collection and deployment (v0.9, 12 Oct 2026)
+# One observation collection per (deployment, channel): the collection's
+# time is its deployment's, so it must name exactly one, and the sensor that
+# made it must be what that deployment deployed (the device or one of its
+# channel sub-systems). Not owl:FunctionalProperty: two values must be
+# rejected here, not merged by inference.
+###########################################################################
+
+spo:CollectionDeploymentShape a sh:NodeShape ;
+    sh:targetClass sosa:ObservationCollection ;
+    rdfs:label "Rule 13: collection and deployment" ;
+    sh:property [
+        sh:path spo:madeInDeployment ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Rule 13a: an observation collection is made in exactly one deployment (spo:madeInDeployment)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 13b: the collection's sensor is not what its deployment deployed (ssn:deployedSystem, or one of its ssn:hasSubSystem members)." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?dep WHERE {
+                $this spo:madeInDeployment ?dep ; sosa:madeBySensor ?sensor .
+                FILTER NOT EXISTS { ?dep ssn:deployedSystem ?sensor }
+                FILTER NOT EXISTS { ?dep ssn:deployedSystem/ssn:hasSubSystem ?sensor }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 13c: spo:madeInDeployment must point at a sosa:Deployment." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?dep WHERE {
+                $this spo:madeInDeployment ?dep .
+                FILTER NOT EXISTS { ?dep a/rdfs:subClassOf* sosa:Deployment }
+            }
+        """ ;
+    ] .
+
+spo:FeatureOfInterestShape a sh:NodeShape ;
+    sh:targetClass sosa:ObservationCollection ;
+    rdfs:label "Rule 11d-f: feature of interest" ;
+    sh:property [
+        sh:path sosa:hasFeatureOfInterest ;
+        sh:maxCount 1 ;
+        sh:message "Rule 11d: an observation collection has at most one sosa:hasFeatureOfInterest (a stated one and a derived one must not disagree)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Occupant reports must be virtual and about the reporting person." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this sosa:madeBySensor ?person .
+                ?person a <https://brickschema.org/schema/Brick/extension/occupancy#Occupant> .
+                FILTER NOT EXISTS {
+                    ?person spo:hasSensorKind spov:Virtual .
+                    $this sosa:hasFeatureOfInterest ?person .
+                }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 11e: a virtual sensor's observation collection must state its sosa:hasFeatureOfInterest." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this sosa:madeBySensor ?sensor .
+                ?device ssn:hasSubSystem ?sensor ;
+                        spo:hasSensorKind spov:Virtual .
+                FILTER NOT EXISTS { $this sosa:hasFeatureOfInterest ?foi }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rule 11f: a feature of interest must be a zone (bot:Site, bot:Building, bot:Storey, bot:Space) a building element (bot:Element), or a self-reporting occupant." ;
+        sh:prefixes <https://w3id.org/spo/shacl-prefixes> ;
+        sh:select """
+            SELECT $this ?foi WHERE {
+                $this sosa:hasFeatureOfInterest ?foi .
+                FILTER NOT EXISTS {
+                    $this sosa:madeBySensor ?foi .
+                    ?foi a <https://brickschema.org/schema/Brick/extension/occupancy#Occupant> ;
+                         spo:hasSensorKind spov:Virtual .
+                }
+                # SHACL-SPARQL forbids VALUES in a constraint, hence IN
+                FILTER NOT EXISTS {
+                    ?foi a ?cls .
+                    FILTER (?cls IN (bot:Site, bot:Building, bot:Storey,
+                                     bot:Space, bot:Zone, bot:Element))
+                }
+            }
+        """ ;
+    ] .
+
+###########################################################################
+# Shared SPARQL prefix declarations
+###########################################################################
+
+<https://w3id.org/spo/shacl-prefixes>
+    sh:declare [ sh:prefix "spo"  ; sh:namespace "https://w3id.org/spo#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "spov" ; sh:namespace "https://w3id.org/spo/voc#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "sosa" ; sh:namespace "http://www.w3.org/ns/sosa/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "ssn"  ; sh:namespace "http://www.w3.org/ns/ssn/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "ssns" ; sh:namespace "http://www.w3.org/ns/ssn/systems/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "bot"  ; sh:namespace "https://w3id.org/bot#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "geo"  ; sh:namespace "http://www.opengis.net/ont/geosparql#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "unit" ; sh:namespace "http://qudt.org/vocab/unit/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .

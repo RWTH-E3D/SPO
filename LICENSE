@@ -1,0 +1,40 @@
+spo — licensing
+
+Copyright (C) 2026 Minsheng Xu, Institute of Energy Efficiency and Sustainable
+Building (E3D), RWTH Aachen University (https://www.e3d.rwth-aachen.de/)
+
+This repository holds two kinds of work under two licences. Files written by
+others keep their own licences; they are listed in THIRD_PARTY_NOTICES.md.
+
+1. Software: GNU Lesser General Public License v3.0 or later
+
+   The spo library in src/, except the data in src/spo/resources/ (see 2.)
+   and the third-party files listed in THIRD_PARTY_NOTICES.md; the example
+   code and notebooks; the helper scripts.
+
+   spo is free software: you can redistribute it and/or modify it under the
+   terms of the GNU Lesser General Public License as published by the Free
+   Software Foundation, either version 3 of the License, or (at your option)
+   any later version. It is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The LGPL v3 is a set
+   of additional permissions on top of the GNU General Public License v3; the
+   texts are in LICENSES/LGPL-3.0.txt and LICENSES/GPL-3.0.txt.
+
+   Code that only imports and calls spo, such as your own algorithm, may use
+   any licence. Changes to spo itself are shared under the LGPL.
+
+2. Ontology, vocabulary, schemas, documentation and example data:
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+   The ontology, SHACL shapes, vocabularies, registries and schemas in
+   src/spo/resources/; the example data, such as installation records and
+   time series; the documentation, including the README, the release notes,
+   the change log and docs/.
+
+   The text is in LICENSES/CC-BY-4.0.txt and at
+   https://creativecommons.org/licenses/by/4.0/. Attribute it as
+   "spo, Minsheng Xu, E3D, RWTH Aachen University, 2026".
+
+Not covered by either licence: the IFC building models in data/raw/ and the
+third-party files listed in THIRD_PARTY_NOTICES.md.

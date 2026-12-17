@@ -1,0 +1,1240 @@
+{
+  "version": "2.0",
+  "node_types": {
+    "Sensor": {
+      "class": "spo:SensorPlacement",
+      "var": "plc",
+      "attributes": {
+        "observes": {
+          "where": "deployed_system/has_sub_system/observes/has_property_kind",
+          "scheme": "spov:ObservableScheme"
+        },
+        "kind": {
+          "where": "deployed_system/has_sensor_kind",
+          "scheme": "spov:SensorKindScheme"
+        }
+      },
+      "distances": "spov:ZoneReferencedDistance"
+    },
+    "Room": {
+      "class": "bot:Space",
+      "var": "room",
+      "numeric": [
+        "spov:NetFloorArea",
+        "spov:GrossFloorArea",
+        "spov:Volume",
+        "spov:Height",
+        "spov:ClearHeight"
+      ]
+    },
+    "Wall": {
+      "class": "beo:Wall",
+      "numeric": [
+        "spov:ThermalTransmittance",
+        "spov:ThermalResistance",
+        "spov:ThermalConductivity",
+        "spov:SpecificHeatCapacity",
+        "spov:Thickness",
+        "spov:NetArea",
+        "spov:GrossArea",
+        "spov:Height",
+        "spov:Length",
+        "spov:Orientation"
+      ],
+      "attributes": {
+        "type": {
+          "where": "has_element_type",
+          "scheme": "spov:BuildingElementTypeScheme",
+          "values": [
+            "spov:ExternalWall",
+            "spov:InternalWall"
+          ]
+        }
+      }
+    },
+    "Window": {
+      "class": "beo:Window",
+      "numeric": [
+        "spov:Orientation",
+        "spov:ThermalTransmittance",
+        "spov:GrossArea",
+        "spov:Height"
+      ],
+      "attributes": {
+        "type": {
+          "where": "has_element_type",
+          "scheme": "spov:BuildingElementTypeScheme",
+          "values": [
+            "spov:Window"
+          ]
+        }
+      }
+    },
+    "Door": {
+      "class": "beo:Door",
+      "numeric": [
+        "spov:Orientation",
+        "spov:ThermalTransmittance",
+        "spov:GrossArea",
+        "spov:Height"
+      ],
+      "attributes": {
+        "type": {
+          "where": "has_element_type",
+          "scheme": "spov:BuildingElementTypeScheme",
+          "values": [
+            "spov:Door"
+          ]
+        }
+      }
+    },
+    "Storey": {
+      "class": "bot:Storey"
+    },
+    "Slab": {
+      "class": "beo:Slab",
+      "numeric": [
+        "spov:ThermalTransmittance",
+        "spov:ThermalResistance",
+        "spov:ThermalConductivity",
+        "spov:SpecificHeatCapacity",
+        "spov:Thickness",
+        "spov:NetArea",
+        "spov:GrossArea"
+      ],
+      "attributes": {
+        "type": {
+          "where": "has_element_type",
+          "scheme": "spov:BuildingElementTypeScheme",
+          "values": [
+            "spov:FloorSlab",
+            "spov:Roof"
+          ]
+        }
+      }
+    },
+    "Site": {
+      "class": "bot:Site"
+    },
+    "Series": {
+      "class": "sosa:ObservationCollection"
+    },
+    "Building": {
+      "class": "bot:Building"
+    }
+  },
+  "premises": {
+    "is_placement": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x a spo:SensorPlacement }",
+      "reason": "the subject is not a sensor placement"
+    },
+    "single_room": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:inZone ?a . ?a a bot:Space } && NOT EXISTS { ?x spo:inZone ?a, ?b . ?a a bot:Space . ?b a bot:Space . FILTER(?a != ?b) })",
+      "reason": "the placement is in no room, or in two (IFC container and C1 disagree)"
+    },
+    "room_bounded": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x spo:inZone ?s . ?s a bot:Space . ?i a bot:Interface ; bot:interfaceOf ?s }",
+      "reason": "the placement's room has no space boundaries (no bot:Interface)"
+    },
+    "boundary_complete": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?i a bot:Interface ; bot:interfaceOf ?x }",
+      "reason": "the room has no space boundaries (no bot:Interface)"
+    },
+    "has_point": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x a spo:SensorPlacement ; geo:hasGeometry ?g }",
+      "reason": "the placement has no point geometry"
+    },
+    "typed_hosts": {
+      "args": [
+        "x"
+      ],
+      "ask": "NOT EXISTS { ?x spo:onElement ?w . FILTER NOT EXISTS { ?w spo:hasElementType ?t } }",
+      "reason": "a host element of the placement carries no element type"
+    },
+    "host_searched": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:onElement ?h } || EXISTS { ?x spo:inZone ?r . ?r a bot:Space })",
+      "reason": "no host wall recorded and the placement is in no room"
+    },
+    "valid_overlap": {
+      "args": [
+        "x",
+        "y"
+      ],
+      "setup": "OPTIONAL { ?x sosa:startTime ?xf0 } OPTIONAL { ?x sosa:endTime ?xt0 } OPTIONAL { ?y sosa:startTime ?yf0 } OPTIONAL { ?y sosa:endTime ?yt0 } BIND(xsd:dateTime(REPLACE(STR(?xf0), \"(Z|[+-][0-9]{2}:[0-9]{2})$\", \"\")) AS ?xf) BIND(xsd:dateTime(REPLACE(STR(?xt0), \"(Z|[+-][0-9]{2}:[0-9]{2})$\", \"\")) AS ?xt) BIND(xsd:dateTime(REPLACE(STR(?yf0), \"(Z|[+-][0-9]{2}:[0-9]{2})$\", \"\")) AS ?yf) BIND(xsd:dateTime(REPLACE(STR(?yt0), \"(Z|[+-][0-9]{2}:[0-9]{2})$\", \"\")) AS ?yt)",
+      "ask": "((!BOUND(?xt) || !BOUND(?yf) || ?yf < ?xt) && (!BOUND(?yt) || !BOUND(?xf) || ?xf < ?yt))",
+      "reason_expr": "CONCAT(\"validity periods do not overlap: [\", COALESCE(STR(?xf), \"\"), \", \", COALESCE(STR(?xt), \"\"), \") and [\", COALESCE(STR(?yf), \"\"), \", \", COALESCE(STR(?yt), \"\"), \")\")",
+      "description": "validity is half-open [startTime, endTime); a missing bound is open; time zones are dropped (wall-clock time, R4)"
+    },
+    "zone_of_level": {
+      "args": [
+        "x"
+      ],
+      "params": [
+        "level"
+      ],
+      "ask": "EXISTS { ?x spo:inZone ?s . ?s a bot:Space . ?z (bot:containsZone|bot:hasBuilding|bot:hasStorey|bot:hasSpace)* ?s . ?z a ?level }",
+      "reason_expr": "CONCAT(\"a room is in no \", LCASE(STRAFTER(STR(?level), \"#\")))"
+    },
+    "has_geometry": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x geo:hasGeometry ?g }",
+      "reason": "placement has no point geometry"
+    },
+    "host_face_decided": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:onElement ?h . ?h a beo:Wall } || NOT EXISTS { ?x <http://www.w3.org/2000/01/rdf-schema#comment> ?note . FILTER(STRSTARTS(STR(?note), \"host-wall-undecidable:\")) })",
+      "reason": "the nearest wall's room-side face is undecidable (#51)"
+    },
+    "wall_searched": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:onElement ?h . ?h a beo:Wall } || EXISTS { ?x spo:inZone ?r . ?r a bot:Space })",
+      "reason": "no host wall recorded and the placement is in no room"
+    },
+    "is_room": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x a bot:Space }",
+      "reason": "the subject is not a room (bot:Space)"
+    },
+    "site_or_room": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:inZone ?z . ?z a ?c . FILTER(?c IN (bot:Space, bot:Site)) } && NOT EXISTS { ?x spo:inZone ?r, ?t . ?r a bot:Space . ?t a bot:Site })",
+      "reason": "the placement is in no room and not on the site, or in both (IFC container and C1 disagree)"
+    },
+    "one_height": {
+      "args": [
+        "x"
+      ],
+      "ask": "(EXISTS { ?x spo:hasPlacementDistance ?d . ?d spo:hasDistanceType spov:HeightAboveFloor ; qudt:quantityValue ?q . ?q qudt:numericValue ?v ; qudt:hasUnit unit:M } && NOT EXISTS { ?x spo:hasPlacementDistance ?d1 . ?d1 spo:hasDistanceType spov:HeightAboveFloor ; qudt:quantityValue ?q1 . ?q1 qudt:numericValue ?v1 . OPTIONAL { ?q1 qudt:hasUnit ?u1 } FILTER(!BOUND(?u1) || ?u1 != unit:M) } && NOT EXISTS { ?x spo:hasPlacementDistance ?d2, ?d3 . ?d2 spo:hasDistanceType spov:HeightAboveFloor ; qudt:quantityValue/qudt:numericValue ?v2 . ?d3 spo:hasDistanceType spov:HeightAboveFloor ; qudt:quantityValue/qudt:numericValue ?v3 . FILTER(?v2 != ?v3) })",
+      "reason": "the placement has no C2 height above floor in metres, or several"
+    },
+    "has_foi": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x sosa:hasFeatureOfInterest ?f }",
+      "reason": "the series has no feature of interest"
+    },
+    "foi_locatable": {
+      "args": [
+        "x"
+      ],
+      "ask": "EXISTS { ?x sosa:hasFeatureOfInterest ?f . { ?f a ?c . FILTER(?c IN (bot:Space, bot:Storey, bot:Building, bot:Site)) } UNION { ?i a bot:Interface ; bot:interfaceOf ?f, ?r . ?r a bot:Space } }",
+      "reason": "the series has no feature of interest, or its element feature shares no bot:Interface with a room"
+    }
+  },
+  "declarations": {
+    "in_room": {
+      "from": "plc",
+      "requires": [
+        "single_room(plc)",
+        "is_placement(plc)"
+      ],
+      "reason": "the placement is in no room, or in two (IFC container and C1 disagree)",
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "bot:Space"
+        }
+      ],
+      "result": "one"
+    },
+    "same_zone": {
+      "from": "plc",
+      "to": "other",
+      "requires": [
+        {
+          "premise": "single_room(plc)",
+          "reason": "the subject placement is not in exactly one room"
+        },
+        {
+          "premise": "single_room(other)",
+          "reason": "the other placement is not in exactly one room"
+        },
+        "valid_overlap(plc, other)",
+        "zone_of_level(plc)",
+        "zone_of_level(other)"
+      ],
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "bot:Space"
+        },
+        {
+          "hop": "^contains_zone*",
+          "is": "?level"
+        },
+        {
+          "hop": "contains_zone*",
+          "is": "bot:Space"
+        },
+        {
+          "hop": "^in_zone"
+        }
+      ],
+      "result": "pair"
+    },
+    "in_adjacent_room": {
+      "from": "plc",
+      "to": "other",
+      "requires": [
+        "single_room(plc)",
+        "single_room(other)",
+        "room_bounded(plc)",
+        "room_bounded(other)"
+      ],
+      "reason": "one of the two placements is in no room, or in two (IFC container and C1 disagree), or a room has no space boundaries",
+      "path": [
+        {
+          "hop": "in_zone"
+        },
+        {
+          "hop": "adjacent_zone"
+        },
+        {
+          "hop": "^in_zone"
+        }
+      ],
+      "result": "pair"
+    },
+    "room_has_opening": {
+      "from": "room",
+      "requires": [
+        {
+          "premise": "boundary_complete(room)",
+          "reason": "the room has no space boundaries (no bot:Interface), so its openings are unknown"
+        }
+      ],
+      "path": [
+        {
+          "hop": "^interface_of",
+          "is": "bot:Interface"
+        },
+        {
+          "hop": "interface_of",
+          "is": [
+            "beo:Window",
+            "beo:Door"
+          ],
+          "param": "kind"
+        }
+      ],
+      "result": "list"
+    },
+    "on_external_wall": {
+      "from": "plc",
+      "requires": [
+        {
+          "premise": "has_point(plc)",
+          "reason": "the placement has no point, or its host wall carries no element type"
+        },
+        {
+          "premise": "typed_hosts(plc)",
+          "reason": "the placement has no point, or its host wall carries no element type"
+        },
+        "host_face_decided(plc)",
+        "host_searched(plc)"
+      ],
+      "path": [
+        {
+          "hop": "on_element",
+          "where": {
+            "has_element_type": "spov:ExternalWall"
+          }
+        }
+      ],
+      "result": "one"
+    },
+    "nearest_opening": {
+      "from": "plc",
+      "requires": [
+        {
+          "premise": "single_room(plc)",
+          "reason": "the placement is in no room with space boundaries, or in two rooms"
+        },
+        {
+          "premise": "room_bounded(plc)",
+          "reason": "the placement is in no room with space boundaries, or in two rooms"
+        },
+        "has_geometry(plc)"
+      ],
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "bot:Space"
+        },
+        {
+          "hop": "adjacent_element",
+          "is": [
+            "beo:Window",
+            "beo:Door"
+          ],
+          "param": "kind"
+        }
+      ],
+      "result": "rank",
+      "rank": {
+        "by": "spov:HorizontalEuclidean",
+        "order": "min"
+      }
+    },
+    "farthest_opening": {
+      "from": "plc",
+      "requires": [
+        {
+          "premise": "single_room(plc)",
+          "reason": "the placement is in no room with space boundaries, or in two rooms"
+        },
+        {
+          "premise": "room_bounded(plc)",
+          "reason": "the placement is in no room with space boundaries, or in two rooms"
+        },
+        "has_geometry(plc)"
+      ],
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "bot:Space"
+        },
+        {
+          "hop": "adjacent_element",
+          "is": [
+            "beo:Window",
+            "beo:Door"
+          ],
+          "param": "kind"
+        }
+      ],
+      "result": "rank",
+      "rank": {
+        "by": "spov:HorizontalEuclidean",
+        "order": "max"
+      }
+    },
+    "host_wall": {
+      "from": "plc",
+      "requires": [
+        "has_point(plc)",
+        "host_face_decided(plc)",
+        "wall_searched(plc)"
+      ],
+      "path": [
+        {
+          "hop": "on_element",
+          "is": "beo:Wall"
+        }
+      ],
+      "result": "one"
+    },
+    "adjacent_room": {
+      "from": "room",
+      "requires": [
+        {
+          "premise": "is_room(room)",
+          "reason": "the room has no space boundaries, so its neighbours are unknown"
+        },
+        {
+          "premise": "boundary_complete(room)",
+          "reason": "the room has no space boundaries, so its neighbours are unknown"
+        }
+      ],
+      "path": [
+        {
+          "hop": "adjacent_zone"
+        }
+      ],
+      "result": "list"
+    },
+    "in_storey": {
+      "from": "room",
+      "path": [
+        {
+          "hop": "^contains_zone",
+          "is": "bot:Storey"
+        }
+      ],
+      "result": "one"
+    },
+    "bounded_by": {
+      "from": "room",
+      "requires": [
+        {
+          "premise": "boundary_complete(room)",
+          "reason": "the room has no space boundaries (no bot:Interface), so its bounding walls and slabs are unknown"
+        }
+      ],
+      "path": [
+        {
+          "hop": "^interface_of",
+          "is": "bot:Interface"
+        },
+        {
+          "hop": "interface_of",
+          "is": [
+            "beo:Wall",
+            "beo:Slab"
+          ],
+          "param": "kind"
+        }
+      ],
+      "result": "list"
+    },
+    "on_site": {
+      "from": "plc",
+      "requires": [
+        "is_placement(plc)",
+        "site_or_room(plc)"
+      ],
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "bot:Site"
+        }
+      ],
+      "result": "one"
+    },
+    "occupancy_zones": {
+      "from": "plc",
+      "requires": [
+        "single_room(plc)",
+        "one_height(plc)"
+      ],
+      "path": [
+        {
+          "hop": "in_zone",
+          "is": "spo:FunctionalZone",
+          "where": {
+            "has_functional_zone_type": "spov:OccupancyZone"
+          }
+        }
+      ],
+      "result": "list"
+    },
+    "about_room": {
+      "from": "node",
+      "requires": [
+        "foi_locatable(node)"
+      ],
+      "path": [
+        {
+          "hop": "has_feature_of_interest"
+        },
+        {
+          "hop": [
+            [],
+            [
+              "^interface_of",
+              "interface_of"
+            ]
+          ],
+          "is": "bot:Space"
+        }
+      ],
+      "result": "list"
+    },
+    "about": {
+      "from": "node",
+      "requires": [
+        "has_foi(node)"
+      ],
+      "path": [
+        {
+          "hop": "has_feature_of_interest"
+        }
+      ],
+      "result": "list"
+    },
+    "about_storey": {
+      "from": "node",
+      "requires": [
+        "foi_locatable(node)"
+      ],
+      "path": [
+        {
+          "hop": "has_feature_of_interest"
+        },
+        {
+          "hop": [
+            [],
+            [
+              "^interface_of",
+              "interface_of"
+            ]
+          ]
+        },
+        {
+          "hop": "^contains_zone*",
+          "is": "bot:Storey"
+        }
+      ],
+      "result": "list"
+    },
+    "about_building": {
+      "from": "node",
+      "requires": [
+        "foi_locatable(node)"
+      ],
+      "path": [
+        {
+          "hop": "has_feature_of_interest"
+        },
+        {
+          "hop": [
+            [],
+            [
+              "^interface_of",
+              "interface_of"
+            ]
+          ]
+        },
+        {
+          "hop": "^contains_zone*",
+          "is": "bot:Building"
+        }
+      ],
+      "result": "list"
+    },
+    "about_site": {
+      "from": "node",
+      "requires": [
+        "foi_locatable(node)"
+      ],
+      "path": [
+        {
+          "hop": "has_feature_of_interest"
+        },
+        {
+          "hop": [
+            [],
+            [
+              "^interface_of",
+              "interface_of"
+            ]
+          ]
+        },
+        {
+          "hop": "^contains_zone*",
+          "is": "bot:Site"
+        }
+      ],
+      "result": "list"
+    },
+    "series": {
+      "from": "plc",
+      "requires": [
+        "is_placement(plc)"
+      ],
+      "path": [
+        {
+          "hop": "^made_in_deployment",
+          "is": "sosa:ObservationCollection"
+        }
+      ],
+      "result": "list"
+    }
+  },
+  "relations": [
+    {
+      "id": "in_room",
+      "version": "3",
+      "category": "topological",
+      "subject": "placement",
+      "api": "in_room",
+      "property": "spo:inZone",
+      "definition": "The space containing this placement.",
+      "declare": "in_room",
+      "pattern": {
+        "as": "in_room",
+        "from": "Sensor",
+        "to": "Room",
+        "orm": "room",
+        "orm_inverse": "sensors",
+        "autofill": true
+      }
+    },
+    {
+      "id": "same_room",
+      "version": "3",
+      "category": "topological",
+      "subject": "device_pair",
+      "api": "same_room(other)",
+      "property": "spo:inZone",
+      "definition": "The two placements occupy the same space.",
+      "params": {
+        "level": "bot:Space"
+      },
+      "declare": "same_zone"
+    },
+    {
+      "id": "same_storey",
+      "version": "3",
+      "category": "topological",
+      "subject": "device_pair",
+      "api": "same_storey(other)",
+      "property": "spo:inZone",
+      "definition": "The two placements occupy spaces on the same storey.",
+      "params": {
+        "level": "bot:Storey"
+      },
+      "declare": "same_zone"
+    },
+    {
+      "id": "same_building",
+      "version": "2",
+      "category": "topological",
+      "subject": "device_pair",
+      "api": "same_building(other)",
+      "property": "spo:inZone",
+      "definition": "The two placements occupy spaces in the same building.",
+      "params": {
+        "level": "bot:Building"
+      },
+      "declare": "same_zone"
+    },
+    {
+      "id": "same_zone",
+      "version": "1",
+      "category": "topological",
+      "subject": "device_pair",
+      "api": "same_zone(other, level)",
+      "property": "spo:inZone",
+      "definition": "The two placements occupy the same zone of the given level (Space, Storey or Building), with overlapping validity.",
+      "call_params": {
+        "level": {
+          "Space": "bot:Space",
+          "Storey": "bot:Storey",
+          "Building": "bot:Building"
+        }
+      },
+      "declare": "same_zone"
+    },
+    {
+      "id": "in_adjacent_room",
+      "version": "3",
+      "category": "topological",
+      "subject": "device_pair",
+      "api": "in_adjacent_room(other)",
+      "property": "bot:adjacentZone",
+      "definition": "The two placements occupy adjacent spaces.",
+      "declare": "in_adjacent_room"
+    },
+    {
+      "id": "adjacent_rooms",
+      "version": "4",
+      "category": "topological",
+      "subject": "room",
+      "api": "adjacent_rooms",
+      "property": "bot:adjacentZone",
+      "premise": "ASK { ?room a bot:Space . ?if a bot:Interface ; bot:interfaceOf ?room }",
+      "candidates": "CONSTRUCT { ?s1 bot:adjacentZone ?s2 . ?s2 bot:adjacentZone ?s1 } WHERE { ?s1 a bot:Space . ?s2 a bot:Space . FILTER(?s1 != ?s2) ?i1 a bot:Interface ; bot:interfaceOf ?s1, ?e . ?i2 a bot:Interface ; bot:interfaceOf ?s2, ?e . FILTER(?i1 != ?i2) { ?e a beo:Wall } UNION { ?e a beo:Door } }",
+      "kernel": "shared_boundary_element",
+      "tie_break": "",
+      "evidence": "",
+      "definition": "Spaces sharing a wall or door through distinct interfaces. The CONSTRUCT is the normative definition; the kernel evaluates the same pattern in Python (equivalence is tested).",
+      "materialize": true,
+      "premise_reason": "the room has no space boundaries, so its neighbours are unknown",
+      "returns": "list",
+      "boundary_complete": true,
+      "element_classes": [
+        "beo:Wall",
+        "beo:Door"
+      ],
+      "query_file": "adjacent_rooms.rq",
+      "pattern": {
+        "as": "adjacent_room",
+        "from": "Room",
+        "to": "Room",
+        "declare": "adjacent_room",
+        "orm": "adjacent_rooms",
+        "autofill": true
+      }
+    },
+    {
+      "id": "room_has_opening",
+      "version": "2",
+      "category": "topological",
+      "subject": "room",
+      "api": "room_has_opening(kind)",
+      "property": "bot:adjacentElement",
+      "definition": "Window or door with an interface to the room.",
+      "returns": "list",
+      "call_params": {
+        "kind": {
+          "Window": "beo:Window",
+          "Door": "beo:Door"
+        }
+      },
+      "optional_params": [
+        "kind"
+      ],
+      "declare": "room_has_opening",
+      "pattern": {
+        "as": "has_opening",
+        "from": "Room",
+        "to": [
+          "Window",
+          "Door"
+        ],
+        "orm": "openings",
+        "orm_inverse": "rooms",
+        "autofill": true
+      }
+    },
+    {
+      "id": "on_external_wall",
+      "version": "4",
+      "category": "topological",
+      "subject": "placement",
+      "api": "on_external_wall",
+      "property": "spo:onElement",
+      "definition": "Host wall classified as external. A placement on no wall is not on an external wall (None).",
+      "declare": "on_external_wall",
+      "pattern": {
+        "as": "on_external_wall",
+        "from": "Sensor",
+        "to": "Wall"
+      }
+    },
+    {
+      "id": "host_wall",
+      "version": "3",
+      "category": "topological",
+      "subject": "placement",
+      "api": "host_wall",
+      "property": "spo:onElement",
+      "premise": "ASK { ?plc a spo:SensorPlacement ; geo:hasGeometry ?g }",
+      "candidates": "SELECT DISTINCT ?value WHERE { ?value a beo:Wall }",
+      "kernel": "host_wall_normal_distance",
+      "tie_break": "",
+      "evidence": "",
+      "definition": "C3.5 host wall, or the closest wall within 0.1 m normal distance when no room is available.",
+      "premise_reason": "the placement has no point geometry",
+      "query_file": "host_wall.rq",
+      "pattern": {
+        "as": "host_wall",
+        "from": "Sensor",
+        "to": "Wall",
+        "declare": "host_wall",
+        "orm": "host_wall",
+        "orm_inverse": "sensors",
+        "autofill": true
+      }
+    },
+    {
+      "id": "nearest_opening",
+      "version": "3",
+      "category": "nearest",
+      "subject": "placement",
+      "api": "nearest_opening",
+      "property": "spo:nearestOpening",
+      "premise": "ASK { ?plc a spo:SensorPlacement . ?plc spo:inZone ?s . ?s a bot:Space . ?if a bot:Interface ; bot:interfaceOf ?s }",
+      "candidates": "SELECT DISTINCT ?c WHERE { ?plc a spo:SensorPlacement ; spo:inZone ?s . ?s a bot:Space . ?s bot:adjacentElement ?c . VALUES ?k { beo:Window beo:Door } ?c a ?k . }",
+      "kernel": "horizontal_centroid_distance",
+      "tie_break": "min_globalid",
+      "evidence": "PlacementDistance/HorizontalEuclidean",
+      "definition": "Nearest window or door bounding the room.",
+      "boundary_complete": true,
+      "premise_reason": "the placement is in no room with space boundaries, or in two rooms",
+      "single_room": [
+        "plc"
+      ],
+      "declare": "nearest_opening",
+      "pattern": {
+        "as": "nearest_opening",
+        "from": "Sensor",
+        "to": [
+          "Window",
+          "Door"
+        ],
+        "orm": "nearest_opening"
+      }
+    },
+    {
+      "id": "nearest_window",
+      "version": "3",
+      "category": "nearest",
+      "subject": "placement",
+      "api": "nearest_window",
+      "property": "spo:nearestWindow",
+      "premise": "ASK { ?plc a spo:SensorPlacement . ?plc spo:inZone ?s . ?s a bot:Space . ?if a bot:Interface ; bot:interfaceOf ?s }",
+      "candidates": "SELECT DISTINCT ?c WHERE { ?plc a spo:SensorPlacement ; spo:inZone ?s . ?s a bot:Space . ?s bot:adjacentElement ?c . VALUES ?k { beo:Window } ?c a ?k . }",
+      "kernel": "horizontal_centroid_distance",
+      "tie_break": "min_globalid",
+      "evidence": "PlacementDistance/HorizontalEuclidean",
+      "definition": "Nearest window bounding the room.",
+      "boundary_complete": true,
+      "premise_reason": "the placement is in no room with space boundaries, or in two rooms",
+      "single_room": [
+        "plc"
+      ],
+      "declare": "nearest_opening",
+      "params": {
+        "kind": "beo:Window"
+      },
+      "pattern": {
+        "as": "nearest_window",
+        "from": "Sensor",
+        "to": "Window",
+        "orm": "nearest_window"
+      }
+    },
+    {
+      "id": "nearest_door",
+      "version": "3",
+      "category": "nearest",
+      "subject": "placement",
+      "api": "nearest_door",
+      "property": "spo:nearestDoor",
+      "premise": "ASK { ?plc a spo:SensorPlacement . ?plc spo:inZone ?s . ?s a bot:Space . ?if a bot:Interface ; bot:interfaceOf ?s }",
+      "candidates": "SELECT DISTINCT ?c WHERE { ?plc a spo:SensorPlacement ; spo:inZone ?s . ?s a bot:Space . ?s bot:adjacentElement ?c . VALUES ?k { beo:Door } ?c a ?k . }",
+      "kernel": "horizontal_centroid_distance",
+      "tie_break": "min_globalid",
+      "evidence": "PlacementDistance/HorizontalEuclidean",
+      "definition": "Nearest door bounding the room.",
+      "boundary_complete": true,
+      "premise_reason": "the placement is in no room with space boundaries, or in two rooms",
+      "single_room": [
+        "plc"
+      ],
+      "declare": "nearest_opening",
+      "params": {
+        "kind": "beo:Door"
+      },
+      "pattern": {
+        "as": "nearest_door",
+        "from": "Sensor",
+        "to": "Door",
+        "orm": "nearest_door"
+      }
+    },
+    {
+      "id": "farthest_opening",
+      "version": "1",
+      "category": "farthest",
+      "subject": "placement",
+      "api": "farthest_opening",
+      "property": "spo:hasPlacementDistance",
+      "definition": "Farthest window or door bounding the room: the largest stored horizontal distance, ties to the smaller GlobalId.",
+      "declare": "farthest_opening",
+      "pattern": {
+        "as": "farthest_opening",
+        "from": "Sensor",
+        "to": [
+          "Window",
+          "Door"
+        ],
+        "orm": "farthest_opening"
+      }
+    },
+    {
+      "id": "farthest_window",
+      "version": "1",
+      "category": "farthest",
+      "subject": "placement",
+      "api": "farthest_window",
+      "property": "spo:hasPlacementDistance",
+      "definition": "Farthest window bounding the room: the largest stored horizontal distance, ties to the smaller GlobalId.",
+      "declare": "farthest_opening",
+      "params": {
+        "kind": "beo:Window"
+      },
+      "pattern": {
+        "as": "farthest_window",
+        "from": "Sensor",
+        "to": "Window",
+        "orm": "farthest_window"
+      }
+    },
+    {
+      "id": "farthest_door",
+      "version": "1",
+      "category": "farthest",
+      "subject": "placement",
+      "api": "farthest_door",
+      "property": "spo:hasPlacementDistance",
+      "definition": "Farthest door bounding the room: the largest stored horizontal distance, ties to the smaller GlobalId.",
+      "declare": "farthest_opening",
+      "params": {
+        "kind": "beo:Door"
+      },
+      "pattern": {
+        "as": "farthest_door",
+        "from": "Sensor",
+        "to": "Door",
+        "orm": "farthest_door"
+      }
+    },
+    {
+      "id": "height_above_floor",
+      "version": "3",
+      "category": "metric",
+      "subject": "placement",
+      "api": "height_above_floor",
+      "property": "spo:hasPlacementDistance",
+      "premise": "ASK { ?plc a spo:SensorPlacement . ?plc spo:inZone ?s . ?s a bot:Space }",
+      "candidates": "SELECT ?value WHERE { ?plc spo:hasPlacementDistance ?d . ?d spo:hasDistanceType spov:HeightAboveFloor ; qudt:quantityValue/qudt:numericValue ?value }",
+      "kernel": "existing_c2",
+      "tie_break": "",
+      "evidence": "PlacementDistance/HeightAboveFloor",
+      "definition": "Point z minus containing room bbox minimum z.",
+      "reuse": true,
+      "premise_reason": "the placement is in no room, or in two (IFC container and C1 disagree)",
+      "single_room": [
+        "plc"
+      ],
+      "query_file": "height_above_floor.rq"
+    },
+    {
+      "id": "distance_to_ceiling",
+      "version": "3",
+      "category": "metric",
+      "subject": "placement",
+      "api": "distance_to_ceiling",
+      "property": "spo:hasPlacementDistance",
+      "premise": "ASK { ?plc a spo:SensorPlacement . ?plc spo:inZone ?s . ?s a bot:Space }",
+      "candidates": "SELECT ?s WHERE { ?plc a spo:SensorPlacement ; spo:inZone ?s . ?s a bot:Space }",
+      "kernel": "room_ceiling_bbox",
+      "tie_break": "",
+      "evidence": "PlacementDistance/DistanceToCeiling",
+      "definition": "Prismatic room bbox maximum z minus placement z.",
+      "premise_reason": "the placement is in no room, or in two (IFC container and C1 disagree)",
+      "single_room": [
+        "plc"
+      ],
+      "query_file": "distance_to_ceiling.rq"
+    },
+    {
+      "id": "opening_orientation",
+      "version": "3",
+      "category": "orientation",
+      "subject": "opening",
+      "api": "opening_orientation",
+      "property": "ssn:hasProperty",
+      "premise": "ASK { ?opening spo:hasElementType ?type . VALUES ?type { spov:Window spov:Door } }",
+      "candidates": "SELECT DISTINCT ?wall WHERE { ?wall bot:hasSubElement ?opening . ?wall a beo:Wall }",
+      "kernel": "outward_wall_azimuth",
+      "tie_break": "",
+      "evidence": "ElementProperty/Orientation",
+      "definition": "Azimuth of host wall outward normal, clockwise from true north; the indoor side is the room the opening bounds.",
+      "premise_reason": "the subject is not a classified window or door",
+      "query_file": "opening_orientation.rq"
+    },
+    {
+      "id": "in_storey",
+      "version": "1",
+      "category": "topological",
+      "subject": "room",
+      "api": "in_storey",
+      "property": "bot:hasSpace",
+      "definition": "The storey containing the room (bot:hasSpace, or a sub-property of bot:containsZone).",
+      "declare": "in_storey",
+      "pattern": {
+        "as": "in_storey",
+        "from": "Room",
+        "to": "Storey",
+        "orm": "storey",
+        "orm_inverse": "rooms",
+        "autofill": true
+      }
+    },
+    {
+      "id": "bounded_by",
+      "version": "1",
+      "category": "topological",
+      "subject": "room",
+      "api": "bounded_by(kind)",
+      "property": "bot:adjacentElement",
+      "definition": "Wall or slab with an interface to the room.",
+      "returns": "list",
+      "call_params": {
+        "kind": {
+          "Wall": "beo:Wall",
+          "Slab": "beo:Slab"
+        }
+      },
+      "optional_params": [
+        "kind"
+      ],
+      "declare": "bounded_by",
+      "pattern": {
+        "as": "bounded_by",
+        "from": "Room",
+        "to": [
+          "Wall",
+          "Slab"
+        ],
+        "orm": "bounded_by",
+        "orm_inverse": "rooms",
+        "autofill": true
+      }
+    },
+    {
+      "id": "on_site",
+      "version": "1",
+      "category": "topological",
+      "subject": "placement",
+      "api": "on_site",
+      "property": "spo:inZone",
+      "definition": "The site the placement is on, outdoors (spo:inZone a bot:Site); None for a placement in a room.",
+      "declare": "on_site",
+      "pattern": {
+        "as": "on_site",
+        "from": "Sensor",
+        "to": "Site",
+        "orm": "site",
+        "orm_inverse": "sensors",
+        "autofill": true
+      }
+    },
+    {
+      "id": "occupancy_zones",
+      "version": "1",
+      "category": "topological",
+      "subject": "placement",
+      "api": "occupancy_zones",
+      "property": "spo:inZone",
+      "definition": "The occupancy-layer zones (#26, every registered profile) the placement is in: [] when its C2 height is in no layer.",
+      "returns": "list",
+      "declare": "occupancy_zones"
+    },
+    {
+      "id": "about_room",
+      "version": "1",
+      "category": "topological",
+      "subject": "series",
+      "api": "about_room",
+      "property": "sosa:hasFeatureOfInterest",
+      "definition": "Rooms containing the feature of interest, including every room an element feature shares a bot:Interface with (the bounding of bounded_by and room_has_opening).",
+      "returns": "list",
+      "declare": "about_room",
+      "pattern": {
+        "as": "about_room",
+        "from": "Series",
+        "to": "Room",
+        "orm": "about_room",
+        "orm_inverse": "series"
+      }
+    },
+    {
+      "id": "about",
+      "version": "1",
+      "category": "topological",
+      "subject": "series",
+      "api": "about",
+      "property": "sosa:hasFeatureOfInterest",
+      "definition": "The feature of interest itself (exact).",
+      "returns": "list",
+      "declare": "about",
+      "pattern": {
+        "as": "about",
+        "from": "Series",
+        "to": [
+          "Room",
+          "Storey",
+          "Building",
+          "Site",
+          "Window",
+          "Door",
+          "Wall",
+          "Slab"
+        ],
+        "orm": "about"
+      }
+    },
+    {
+      "id": "about_storey",
+      "version": "1",
+      "category": "topological",
+      "subject": "series",
+      "api": "about_storey",
+      "property": "sosa:hasFeatureOfInterest",
+      "definition": "Storeys containing the feature of interest.",
+      "returns": "list",
+      "declare": "about_storey",
+      "pattern": {
+        "as": "about_storey",
+        "from": "Series",
+        "to": "Storey",
+        "orm": "about_storey"
+      }
+    },
+    {
+      "id": "about_building",
+      "version": "1",
+      "category": "topological",
+      "subject": "series",
+      "api": "about_building",
+      "property": "sosa:hasFeatureOfInterest",
+      "definition": "Buildings containing the feature of interest.",
+      "returns": "list",
+      "declare": "about_building",
+      "pattern": {
+        "as": "about_building",
+        "from": "Series",
+        "to": "Building",
+        "orm": "about_building"
+      }
+    },
+    {
+      "id": "about_site",
+      "version": "1",
+      "category": "topological",
+      "subject": "series",
+      "api": "about_site",
+      "property": "sosa:hasFeatureOfInterest",
+      "definition": "Sites containing the feature of interest.",
+      "returns": "list",
+      "declare": "about_site",
+      "pattern": {
+        "as": "about_site",
+        "from": "Series",
+        "to": "Site",
+        "orm": "about_site"
+      }
+    },
+    {
+      "id": "series",
+      "version": "1",
+      "category": "topological",
+      "subject": "placement",
+      "api": "series",
+      "property": "spo:madeInDeployment",
+      "definition": "Observation collections made in this sensor placement.",
+      "returns": "list",
+      "declare": "series",
+      "pattern": {
+        "as": "series",
+        "from": "Sensor",
+        "to": "Series",
+        "orm": "series"
+      }
+    }
+  ]
+}
